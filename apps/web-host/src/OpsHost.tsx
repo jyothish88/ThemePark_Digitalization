@@ -166,7 +166,7 @@ function StaffLogin() {
           value={password}
           onChangeText={setPassword}
           secure
-          autoComplete="password"
+          autoComplete="current-password"
         />
         {error ? <Text color={colors.danger}>{error}</Text> : null}
         <Row>

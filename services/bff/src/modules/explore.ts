@@ -175,6 +175,7 @@ export function exploreRoutes(d: BffDeps) {
     const user = requireUser(req);
     const id = validate(Id, req.params.id);
     const [ride, fam] = await Promise.all([
+      // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format -- an internal API path from a validated, escaped id, not HTML
       d.svc.ride<LiveRide>(`/rides/${encodeURIComponent(id)}`, { user, requestId: reqId(req) }),
       family(user.id),
     ]);

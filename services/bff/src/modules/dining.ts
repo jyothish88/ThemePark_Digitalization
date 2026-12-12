@@ -70,7 +70,8 @@ export function diningRoutes(d: BffDeps) {
       throw new AppError(ErrorCodes.UPSTREAM, 'Card payments are not set up. Pay at the counter.');
     const c = ctx(req);
     const { orderId } = validate(PaymentIntentRequest, req.body);
-    const order = await d.svc.dining<Order>(`/orders/${orderId}`, c);
+    // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format -- an internal API path from a validated, escaped id, not HTML
+    const order = await d.svc.dining<Order>(`/orders/${encodeURIComponent(orderId)}`, c);
     if (order.status === 'CANCELLED')
       throw new AppError(ErrorCodes.CONFLICT, 'This order was cancelled');
     const intent = await d.stripe.client.paymentIntents.create(

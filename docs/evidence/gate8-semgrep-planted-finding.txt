@@ -1,0 +1,14 @@
+                  
+                  
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+                                    
+    services/notifier-svc/src/app.ts
+   ❯❯❱ semgrep.parkpal-mongo-filter-from-request
+          ❰❰ Blocking ❱❱
+          Request input reaches a Mongo query filter without validate(). A client can send operators such as
+          {"$ne": ""} and read or change other users' documents. Validate the input with a zod schema first.
+                                                                                                            
+           39┆ { userId: user.id, ...req.body.filter, readAt: null },
+

@@ -1,0 +1,34 @@
+rules:
+  - id: parkpal-mongo-filter-from-request
+    message: >-
+      Request input reaches a Mongo query filter without validate(). A client can send operators such as
+      {"$ne": ""} and read or change other users' documents. Validate the input with a zod schema first.
+    severity: ERROR
+    languages: [typescript, javascript]
+    metadata:
+      cwe: 'CWE-943: Improper Neutralization of Special Elements in Data Query Logic'
+      owasp: 'A03:2021 - Injection'
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $REQ.body
+          - pattern: $REQ.query
+          - pattern: $REQ.params
+    pattern-sanitizers:
+      - pattern: validate(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $MODEL.find($FILTER, ...)
+              - pattern: $MODEL.findOne($FILTER, ...)
+              - pattern: $MODEL.countDocuments($FILTER, ...)
+              - pattern: $MODEL.updateOne($FILTER, ...)
+              - pattern: $MODEL.updateMany($FILTER, ...)
+              - pattern: $MODEL.deleteOne($FILTER, ...)
+              - pattern: $MODEL.deleteMany($FILTER, ...)
+              - pattern: $MODEL.findOneAndUpdate($FILTER, ...)
+              - pattern: $MODEL.findOneAndDelete($FILTER, ...)
+          - metavariable-regex:
+              metavariable: $MODEL
+              regex: ^[A-Z]\w*(Doc|Model)$
+          - focus-metavariable: $FILTER

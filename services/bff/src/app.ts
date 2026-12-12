@@ -1,5 +1,7 @@
 import { createService, requireUser } from '@parkpal/shared';
 import { Router } from 'express';
+import { createHash } from 'node:crypto';
+import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import type { BffDeps } from './deps.js';
 import { authRoutes } from './modules/auth.js';
@@ -24,7 +26,9 @@ export function createBffApp(d: BffDeps) {
     readiness: d.readiness,
     routes: (app) => {
       app.get('/openapi.json', (_req, res) => void res.json(doc));
-      app.use('/docs', swaggerUi.serve, swaggerUi.setup(doc, { customSiteTitle: doc.info.title }));
+      // Our own redirect: serve-static's would replace the CSP with a bare default-src 'none'.
+      app.get('/docs', (req, res, next) => (req.path === '/docs' ? res.redirect(301, '/docs/') : next()));
+      app.use('/docs', docsCsp(doc), swaggerUi.serve, swaggerUi.setup(doc, docsOptions(doc)));
       const api = Router();
       api.use(d.auth.authenticate);
       api.use(authRoutes(d));
@@ -43,5 +47,34 @@ export function createBffApp(d: BffDeps) {
       }
       app.use('/api/v1', api);
     },
+  });
+}
+
+const docsOptions = (doc: { info: { title: string } }) => ({ customSiteTitle: doc.info.title });
+
+/** Swagger UI page policy: own scripts only, and its one inline <style> allowed by hash instead of 'unsafe-inline' (ZAP 10055). */
+function docsCsp(doc: { info: { title: string } }) {
+  const html = swaggerUi.generateHTML(doc, docsOptions(doc));
+  const hashes = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(
+    (m) => `'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`,
+  );
+  return helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", ...hashes],
+        // Swagger UI's React sets style attributes; they can't run code, unlike inline <style>/<script>.
+        styleSrcAttr: ["'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'"],
+        frameAncestors: ["'none'"],
+        formAction: ["'self'"],
+        baseUri: ["'self'"],
+        objectSrc: ["'none'"],
+      },
+    },
+    crossOriginEmbedderPolicy: true,
   });
 }

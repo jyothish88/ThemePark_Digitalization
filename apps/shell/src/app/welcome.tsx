@@ -21,7 +21,7 @@ export default function Welcome() {
           <Text variant="heading">{SLIDES[i]![0]}</Text>
           <Text muted>{SLIDES[i]![1]}</Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: space.sm }} accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}`}>
+        <View style={{ flexDirection: 'row', gap: space.sm }} accessibilityRole="image" accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}`}>
           {SLIDES.map((_, j) => <View key={j} style={{ width: 24, height: 6, borderRadius: 3, backgroundColor: j === i ? colors.primary : colors.border }} />)}
         </View>
         {i < SLIDES.length - 1 ? <Button title="Next" variant="secondary" onPress={() => setI(i + 1)} /> : null}

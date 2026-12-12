@@ -1,0 +1,13 @@
+# Replaces Semgrep's defaults, so they are repeated here.
+node_modules/
+dist/
+dist-web/
+.expo/
+.turbo/
+coverage/
+test-results/
+.logs/
+# Scanner reports and screenshots, not code
+docs/evidence/
+# Rule tests are deliberately vulnerable
+.semgrep/

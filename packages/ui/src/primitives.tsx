@@ -28,7 +28,7 @@ export function Text(p: {
   color?: string;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
-  accessibilityRole?: 'header';
+  accessibilityRole?: 'header' | 'alert';
 }) {
   const { colors } = useTheme();
   const v = p.variant ?? 'body';
@@ -191,7 +191,7 @@ export function TextField(p: {
   onChangeText: (t: string) => void;
   secure?: boolean;
   keyboardType?: 'default' | 'email-address' | 'number-pad';
-  autoComplete?: 'email' | 'password' | 'new-password' | 'name' | 'off';
+  autoComplete?: 'email' | 'current-password' | 'new-password' | 'name' | 'off';
   error?: string | null;
   placeholder?: string;
 }) {

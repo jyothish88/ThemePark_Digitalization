@@ -67,7 +67,7 @@ test('sign up → family → book a pass → order food → see READY after the 
   // Book a pass (deep link from Explore into the Pass MFE)
   await page.goto(`/passes/book?ride=${RIDE}`);
   await page
-    .getByRole('button', { name: /places left/ })
+    .getByRole('button', { name: /\d+ left/ })
     .first()
     .click();
   await page.getByRole('button', { name: '2', exact: true }).click();

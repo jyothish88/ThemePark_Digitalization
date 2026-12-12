@@ -21,7 +21,7 @@ export function CafesScreen() {
       <Text variant="title">Dine</Text>
       <Text muted>Order ahead and pick up at a window. No queue at the till.</Text>
       {live.map((o) => (
-        <Card key={o.id} onPress={() => navigate(`/order/${o.id}`)} accessibilityLabel={`Order ${STEP_LABEL[o.status]}`}>
+        <Card key={o.id} onPress={() => navigate(`/order/${o.id}`)}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text variant="label">Your order</Text>
             <StatusPill label={STEP_LABEL[o.status]} tone={o.status === 'READY' ? 'success' : 'info'} />
@@ -33,7 +33,7 @@ export function CafesScreen() {
         {(list) => (
           <View style={{ gap: space.md }}>
             {list.map((c) => (
-              <Card key={c.id} onPress={() => navigate(`/cafe/${c.id}`)} accessibilityLabel={`${c.name}, ${c.cuisine}, ${c.open ? `${BUSY[c.busy][0]}, ready in about ${c.readyInMin} minutes` : 'closed'}`}>
+              <Card key={c.id} onPress={() => navigate(`/cafe/${c.id}`)}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Text variant="heading">{c.name}</Text>
                   {c.open ? <StatusPill label={BUSY[c.busy][0]} tone={BUSY[c.busy][1]} /> : <StatusPill label="Closed" />}

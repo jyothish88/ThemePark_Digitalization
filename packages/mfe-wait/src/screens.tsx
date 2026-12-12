@@ -182,7 +182,6 @@ function RideRow({
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${ride.name}. ${ride.status === 'OPEN' ? `${ride.waitMin ?? 'unknown'} minute wait` : ride.status.toLowerCase()}. Open details.`}
       style={selected ? { borderColor: colors.primary, borderWidth: 2 } : undefined}
     >
       <Row style={{ justifyContent: 'space-between' }}>

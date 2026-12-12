@@ -13,6 +13,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/dist-web/**',
       '**/test-results/**',
+      '.semgrep/**', // rule-test fixtures, deliberately vulnerable
     ],
   },
   js.configs.recommended,

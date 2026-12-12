@@ -41,7 +41,7 @@ export function PassesScreen() {
         {(passes) => (
           <View style={{ gap: space.md }}>
             {passes.map((p) => (
-              <Card key={p.id} onPress={() => navigate(`/passes/${p.id}`)} accessibilityLabel={`${p.rideName}, ${clock(p.windowStart)} to ${clock(p.windowEnd)}, ${STATUS_LABEL[p.status]}`}>
+              <Card key={p.id} onPress={() => navigate(`/passes/${p.id}`)}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Text variant="heading">{p.rideName}</Text>
                   <StatusPill label={STATUS_LABEL[p.status]} tone={STATUS_TONE[p.status]} />
@@ -127,7 +127,7 @@ export function BookPassScreen({ rideId: initialRide }: { rideId?: string }) {
             {(list) => (
               <Row wrap>
                 {list.filter((s) => new Date(s.windowEnd).getTime() > now).map((s) => (
-                  <Card key={s.id} onPress={s.remaining > 0 ? () => setSlot(s) : undefined} accessibilityLabel={`${clock(s.windowStart)}, ${s.remaining} places left`} style={{ minWidth: 140, opacity: s.remaining > 0 ? 1 : 0.5 }}>
+                  <Card key={s.id} onPress={s.remaining > 0 ? () => setSlot(s) : undefined} style={{ minWidth: 140, opacity: s.remaining > 0 ? 1 : 0.5 }}>
                     <Text variant="label">{`${clock(s.windowStart)}–${clock(s.windowEnd)}`}</Text>
                     <Text variant="caption" color={s.remaining < 10 ? colors.warning : colors.textMuted}>{s.remaining > 0 ? `${s.remaining} left` : 'Full'}</Text>
                   </Card>

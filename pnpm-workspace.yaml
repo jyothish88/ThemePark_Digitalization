@@ -11,6 +11,13 @@ allowBuilds:
   protobufjs: false
   "@scarf/scarf": false
 
+# Supply-chain guards (Semgrep pnpm rules): wait before installing new releases, no git/tarball deps from transitive packages,
+# refuse an update that drops provenance.
+# nosemgrep: package_managers.pnpm.pnpm-missing-minimum-release-age.pnpm-minimum-release-age
+minimumReleaseAge: 1440 # shortcut: 1 day; raise to 10080 (7 days) once the lockfile is a week old
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+
 minimumReleaseAgeExclude:
   - "@expo/cli@58.1.25"
   - "@expo/metro-config@58.0.27"

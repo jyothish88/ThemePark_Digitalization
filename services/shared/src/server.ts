@@ -88,12 +88,24 @@ export function requireUser(req: Request, ...roles: Role[]): RequestUser {
   return req.user;
 }
 
+/** These services only answer JSON: nothing may load, embed or submit from a response (ZAP 10055). */
+export const API_CSP = {
+  defaultSrc: ["'none'"],
+  frameAncestors: ["'none'"],
+  formAction: ["'none'"],
+  baseUri: ["'none'"],
+};
+
 /** Standard internal service: health, readiness, internal auth, user context, JSON errors (guide C3, C7). */
 export function createService(o: ServiceOptions): Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', false);
-  app.use(helmet());
+  app.use(helmet({ contentSecurityPolicy: { useDefaults: false, directives: API_CSP }, crossOriginEmbedderPolicy: true }));
+  app.use((_req, res, next) => {
+    res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    next();
+  });
   app.use(
     pinoHttp({
       logger: o.logger,

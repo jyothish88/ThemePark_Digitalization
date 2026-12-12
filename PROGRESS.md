@@ -342,3 +342,27 @@ Phase 7: observability and load (OTel in all services, Grafana dashboards and al
 
 ### Next
 Grafana screenshots, then Phase 8.
+
+## Phase 8: Security and quality hardening (2026-12-13)
+
+### Done
+- Semgrep (CI settings, locally): 19 findings → 0. Fixed invalid `ci.yml`, pinned all actions to SHAs, added a Dependabot cooldown and pnpm supply-chain settings.
+- Project Semgrep rule `.semgrep/parkpal.yml` for Mongo filters built from request input, with tests; CI runs both.
+- Planted NoSQL injection on `demo/planted-nosql-injection`: the registry packs missed it, the project rule caught it, then fixed and merged.
+- ZAP API scan clean (120 checks). ZAP baseline: 3 medium CSP findings → 0, using a strict JSON-API policy, a hashed policy for `/docs`, Permissions-Policy and COEP.
+- Accessibility: axe WCAG 2.1 AA clean on 12 guest screens, keyboard order on sign-in. Fixed roles, autocomplete, the disabled submit button, and labels that didn't match visible text.
+- README: architecture, how to run, demo accounts, mocks, evidence for all 10 requirements.
+
+### Gate 8 results
+- Semgrep with `--error`: exit 0. `pnpm audit --audit-level high`: pass (8 moderate). ZAP: no medium or high findings.
+- `security.yml` green on main: **not verifiable**, as there is no GitHub remote. CodeRabbit and CodeQL not run.
+- README evidence table lists all 10 requirements. Items 9 and 10 point to Phase 9 deliverables.
+- Details: `docs/evidence/gate8-security.md`.
+
+### Deviations
+- Local scans instead of a GitHub PR (no remote).
+- `minimumReleaseAge` is 1 day rather than 7: 148 locked packages are newer than 7 days.
+- Swagger UI's logo style stays blocked by the CSP (cosmetic), rather than allowing `unsafe-inline`.
+
+### Next
+Phase 9: presentation assets (diagrams, Helm charts with HPA/KEDA/PDB, demo script, dry run from a clean clone).

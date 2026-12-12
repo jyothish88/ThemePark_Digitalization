@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: 'services/**'
+      instructions: >-
+        Security-critical backend. Check: every input validated with Zod at the boundary; no secrets or PII in logs;
+        parameterised DB queries only; authz (JWT + RBAC) on every non-public route; idempotency on POSTs that create
+        bookings or orders; Kafka consumers idempotent and committing only after success; timeouts on outbound calls.
+    - path: 'packages/mfe-*/**'
+      instructions: >-
+        Micro frontend. It must not import any other @parkpal/mfe-* package; cross-MFE communication only via deep links
+        or the shell event bus. Check loading/empty/error states and accessibility labels.
+    - path: 'packages/contracts/**'
+      instructions: Shared API contract. Flag breaking changes to existing schemas and event names.
+    - path: 'infra/**'
+      instructions: Flag exposed ports, default credentials, missing healthchecks, and :latest tags used in production paths.
+  tools:
+    eslint: { enabled: true }
+    gitleaks: { enabled: true }
+    semgrep: { enabled: true }
+    hadolint: { enabled: true }
+    yamllint: { enabled: true }
+    actionlint: { enabled: true }
+chat:
+  auto_reply: true

@@ -1,0 +1,50 @@
+# ParkPal
+
+Theme park companion: live ride waits on a custom map, virtual return passes, a family height filter, rain alerts, and skip-the-line food pickup. Web, iOS and Android from one Expo codebase, plus a staff ops console.
+
+Architecture: see [ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md](ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md). Build progress: [PROGRESS.md](PROGRESS.md).
+
+## Prerequisites
+- Node.js 22 or newer
+- pnpm (`npm i -g pnpm`)
+- Docker Desktop (with at least 6 GB of memory allocated if you run the `obs` profile)
+
+## Run locally
+```powershell
+pnpm install
+pnpm setup        # creates .env, starts core infra, waits until healthy
+pnpm infra:obs    # optional: OTel collector, Prometheus, Loki, Tempo, Grafana
+```
+
+| Tool | URL |
+|---|---|
+| Redpanda Console (Kafka topics) | http://localhost:8080 |
+| Kafka Connect / Debezium | http://localhost:8083 |
+| Grafana | http://localhost:3001 (admin / `GRAFANA_ADMIN_PASSWORD` in `.env`) |
+| Prometheus | http://localhost:9090 |
+
+## Repository layout
+```
+apps/        shell (Expo), web-host (Module Federation host)
+packages/    config, contracts, ui, mfe-*, api-client
+services/    shared, bff, ride-svc, pass-svc, dining-svc, notifier-svc, simulator
+infra/       docker-compose, otel, prometheus, tempo, grafana, debezium, k6, k8s
+docs/        adr, diagrams, evidence
+```
+
+## Checks
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm test
+```
+
+## Mocks
+None yet.
+
+## Evidence index (scoring requirements)
+| # | Requirement | Evidence |
+|---|---|---|
+| 7 | Code review and security scans | `.coderabbit.yaml`, `.github/workflows/security.yml` |
+| 8 | Observability | `infra/otel`, `infra/grafana`, `services/shared/src/otel.ts` |
+| Other items | | Filled in as phases complete |

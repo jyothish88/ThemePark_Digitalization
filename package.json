@@ -1,0 +1,36 @@
+{
+  "name": "parkpal",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/gen-env.mjs && pnpm infra:up && node scripts/wait-for.mjs",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "env:gen": "node scripts/gen-env.mjs",
+    "infra:up": "docker compose -f infra/docker-compose.yml --env-file .env --profile core up -d",
+    "infra:obs": "docker compose -f infra/docker-compose.yml --env-file .env --profile core --profile obs up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml --env-file .env --profile core --profile obs down",
+    "infra:ps": "docker compose -f infra/docker-compose.yml --env-file .env ps",
+    "infra:wait": "node scripts/wait-for.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

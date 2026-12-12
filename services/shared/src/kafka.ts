@@ -1,3 +1,4 @@
+process.env.KAFKAJS_NO_PARTITIONER_WARNING ??= '1';
 import { Kafka, logLevel, type Consumer, type Producer } from 'kafkajs';
 
 export function createKafka(clientId: string, brokers: string[]): Kafka {

@@ -26,7 +26,9 @@ for (const line of example.split('\n')) {
     continue;
   }
   // Random secrets first, then ${VAR} expansion against values defined so far.
-  const value = raw.replace(/__RANDOM__/g, () => randomBytes(24).toString('hex')).replace(/\$\{([A-Z0-9_]+)\}/g, (_, k) => vars[k] ?? '');
+  const value = raw
+    .replace(/__RANDOM__/g, () => randomBytes(24).toString('hex'))
+    .replace(/\$\{([A-Z0-9_]+)\}/g, (_, k) => vars[k] ?? '');
   vars[key] = value;
   out.push(`${key}=${value}`);
   added.push(key);
@@ -36,7 +38,10 @@ if (!existing) {
   writeFileSync(target, out.join('\n'));
   console.log('Created .env with fresh dev secrets.');
 } else if (added.length) {
-  writeFileSync(target, `${existing.replace(/\n*$/, '\n')}\n# Added by env:gen\n${out.join('\n')}\n`);
+  writeFileSync(
+    target,
+    `${existing.replace(/\n*$/, '\n')}\n# Added by env:gen\n${out.join('\n')}\n`,
+  );
   console.log(`Added to .env: ${added.join(', ')}`);
 } else {
   console.log('.env is up to date.');

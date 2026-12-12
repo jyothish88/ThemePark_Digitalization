@@ -42,6 +42,10 @@ Integration tests (need `pnpm infra:up`):
 ```powershell
 pnpm test:int
 ```
+End-to-end CDC check (needs infra, topics, connector and `pnpm build`):
+```powershell
+pnpm e2e:cdc
+```
 
 ## Services
 | Service | Port | Owns |
@@ -50,6 +54,7 @@ pnpm test:int
 | pass-svc | 4102 | slots, virtual passes, scheduler |
 | dining-svc | 4103 | cafés, menus, orders |
 | notifier-svc | 4104 | notifications, push tokens |
+| simulator | 4105 | live footfall, demo scenarios (rain storm, surge) |
 | Guest BFF | 4000 | public API for the app: `/api/v1`, docs at `/docs`, sockets at `/rt` |
 | Ops BFF | 4001 | staff console API (`--mode=ops`) |
 
@@ -67,4 +72,5 @@ None yet.
 | 4 | Caching | `services/pass-svc/src/slots.ts` (atomic Redis counters), `services/dining-svc/src/orders.ts` (menu cache), `services/ride-svc/src/handlers.ts` (live waits), `services/bff/src/middleware.ts` (per-user response cache, `X-Cache`) |
 | 2 | MFE + BFF | `services/bff/src/app.ts` (one BFF module per MFE, guest/ops deployments) |
 | 3 | BFF API protocol | REST `/api/v1` + OpenAPI (`services/bff/src/openapi.ts`, `/docs`), typed client `packages/api-client`, Socket.IO `services/bff/src/realtime.ts` |
+| 6 | Event streaming + CDC | `infra/debezium/pg-connector.json`, `scripts/create-topics.mjs`, consumers in `services/*/src/index.ts`, `services/shared/src/consumer.ts` (dedupe, retries, DLQ), proof: `pnpm e2e:cdc` |
 | Other items | | Filled in as phases complete |

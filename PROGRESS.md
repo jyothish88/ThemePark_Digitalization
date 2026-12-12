@@ -7,7 +7,7 @@ Source of truth: `ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md` · Prompt: `AGENT_BU
 - [x] Phase 1 Data and custom world
 - [x] Phase 2 Domain services
 - [x] Phase 3 BFF
-- [ ] Phase 4 Streaming and CDC
+- [x] Phase 4 Streaming and CDC
 - [ ] Phase 5 Front end
 - [ ] Phase 6 Web runtime MFE + Ops
 - [ ] Phase 7 Observability and load
@@ -195,4 +195,42 @@ See Phase 3.
 - Ride and order CDC events reach sockets once Debezium is registered (Phase 4).
 
 ### Next
-Phase 4, first task: topic creation script and Debezium connector registration (full envelope, no unwrap SMT).
+See Phase 4.
+
+---
+
+## Phase 4: Streaming and CDC end to end (2026-12-12)
+
+### Done
+- `infra/debezium/pg-connector.json` (pgoutput, publication `parkpal_cdc`, rides/reservations/orders, topic prefix `pg`, reservations keyed by `ticket_id`, plain JSON) and `pnpm cdc:register` (PUT, then waits for connector and task RUNNING; credentials from `.env`).
+- `pnpm topics:create`: the 6 topics with 3 partitions each, plus a 1-partition `.dlq` twin for each. Idempotent.
+- Both are now part of `pnpm setup`.
+- `services/simulator` (:4105): the seed's crowd model (arrival curve × weekday factor × popularity, ±15 % noise), simulated clock at `SIM_SPEED` (starts at 11:00 when the park is closed), skips non-open rides, produces `footfall.raw` keyed by ride. Controls: `GET /status`, `PUT /speed`, `PUT /clock`, `POST /scenarios/rain-storm` (pauses the 15 rain-sensitive rides through ride-svc), `/scenarios/clear-skies`, `/scenarios/surge`.
+- `pnpm e2e:cdc` (`scripts/e2e-cdc.mjs`): starts the 4 services and both BFFs, runs the Gate 4 flows on the real stack, cleans up after itself, exits non-zero on failure. Works at any hour (creates its own windows around now).
+- kafkajs partitioner warning silenced.
+
+### Gate 4 results (`pnpm e2e:cdc`: 8/8)
+| Check | Result |
+|---|---|
+| Guest with a pass on Sky Drop; `UPDATE rides SET status='PAUSED'` → `ride.status` on the guest socket | PASS: 428 ms |
+| → `pass.extended` on the guest socket ("your new window is 23:52–00:52") | PASS: 932 ms (Postgres → Debezium → pass-svc → Postgres → Debezium → notifier → Kafka → BFF → socket) |
+| Pass moved to the next window | PASS |
+| Mongo `ride_status_history` row written | PASS |
+| Redis `wait:sky-drop` invalidated | PASS |
+| Kitchen sets READY → `order.status=READY` on the guest socket | PASS: 826 ms, pickup window 1 |
+| → "Your tray is ready… window 1, Dino Diner" notification | PASS: 836 ms |
+| Notifier killed, its offsets rewound past the test's events, restarted → no duplicates | PASS: 3 notifications before and after, 0 re-sent |
+| Simulator live (speed 30): 24/24 rides get live waits; rain-storm pauses 15 rides via CDC; clear-skies reopens them | PASS (manual) |
+| Lint / build / typecheck; unit 47; integration 52 | PASS |
+
+### Deviations
+- **No unwrap SMT**: the full envelope is kept because every consumer reacts to a transition and needs `before` ([ADR 007](docs/adr/007-cdc-full-envelope.md)).
+- `snapshot.mode=no_data`: no initial snapshot; history comes from the seed.
+- The optional legacy turnstile adapter mock is not built; requirement #10 is PPT-only.
+
+### Notes
+- After `pnpm infra:down` with volumes removed, rerun `pnpm topics:create && pnpm cdc:register` (both are in `pnpm setup`).
+- Demo controls: `curl -XPOST -H "x-internal-token: …" localhost:4105/scenarios/rain-storm`. Phase 7's ops console can call these.
+
+### Next
+Phase 5, first task: Expo app shell (router, auth screens, API client and socket wiring). Decide the app name and branding first.

@@ -57,6 +57,7 @@ export function opsRoutes(d: BffDeps) {
         return {
           zoneId: z.id,
           name: z.name,
+          polygon: z.polygon,
           rides: waits.length,
           avgWaitMin: waits.length
             ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length)
@@ -64,6 +65,11 @@ export function opsRoutes(d: BffDeps) {
         };
       }),
     );
+  });
+
+  r.get('/ops/cafes', (req, res) => {
+    anyStaff(req);
+    res.json(d.park.cafes.map((c) => ({ id: c.id, name: c.name })));
   });
 
   r.get('/ops/rides', async (req, res) => void res.json(await d.svc.ride('/rides', anyStaff(req))));

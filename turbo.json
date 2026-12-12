@@ -28,6 +28,15 @@
         "^build"
       ],
       "cache": false
+    },
+    "web:build": {
+      "outputs": [
+        "dist-web/**"
+      ]
+    },
+    "web:dev": {
+      "cache": false,
+      "persistent": true
     }
   }
 }

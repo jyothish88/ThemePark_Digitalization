@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "files": ["tsconfig.base.json"],
-  "exports": { "./tsconfig.base.json": "./tsconfig.base.json" }
+  "files": [
+    "tsconfig.base.json",
+    "rsbuild-mfe.mjs",
+    "shims"
+  ],
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./rsbuild-mfe": "./rsbuild-mfe.mjs"
+  }
 }

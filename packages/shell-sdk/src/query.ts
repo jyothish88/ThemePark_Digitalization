@@ -22,12 +22,21 @@ export async function unwrap<T>(p: Promise<FetchResult<T>>): Promise<T> {
   const r = await p;
   if (r.response.ok) return r.data as T;
   const e = (r.error ?? {}) as { code?: string; message?: string };
-  throw new ApiError(r.response.status, e.code ?? 'ERROR', e.message ?? `Request failed (${r.response.status})`);
+  throw new ApiError(
+    r.response.status,
+    e.code ?? 'ERROR',
+    e.message ?? `Request failed (${r.response.status})`,
+  );
 }
 
 /** react-query with BFF unwrapping. */
-export function useApiQuery<T>(key: unknown[], fn: () => Promise<FetchResult<T>>, opts?: Omit<UseQueryOptions<T>, 'queryKey' | 'queryFn'>) {
+export function useApiQuery<T>(
+  key: unknown[],
+  fn: () => Promise<FetchResult<T>>,
+  opts?: Omit<UseQueryOptions<T>, 'queryKey' | 'queryFn'>,
+) {
   return useQuery<T>({ queryKey: key, queryFn: () => unwrap(fn()), ...opts });
 }
 
-export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong');
+export const errorMessage = (e: unknown) =>
+  e instanceof Error ? e.message : 'Something went wrong';

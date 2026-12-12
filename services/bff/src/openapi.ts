@@ -232,9 +232,17 @@ export const opsOps: Op[] = [
   {
     method: 'get',
     path: '/ops/heatmap',
-    summary: 'Average wait per zone',
+    summary: 'Average wait and outline per zone',
     tag: 'ops',
     auth: 'staff',
+  },
+  {
+    method: 'get',
+    path: '/ops/cafes',
+    summary: 'Cafés for the kitchen board',
+    tag: 'ops',
+    auth: 'staff',
+    response: z.array(z.object({ id: z.string(), name: z.string() })),
   },
   {
     method: 'get',

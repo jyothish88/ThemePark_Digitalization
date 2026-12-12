@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/.turbo/**', '**/.expo/**', '**/coverage/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/.turbo/**', '**/.expo/**', '**/coverage/**', '**/dist-web/**', '**/test-results/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,

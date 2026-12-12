@@ -1,4 +1,4 @@
-import type { createGuestClient } from '@parkpal/api-client';
+import type { createGuestClient, createOpsClient } from '@parkpal/api-client';
 import type { Me } from '@parkpal/contracts';
 import { createContext, useContext, useEffect } from 'react';
 import type { Bus } from './bus';
@@ -56,4 +56,23 @@ export function useLiveEvent<T>(event: string, handler: (msg: T) => void, room?:
       if (room) socket.emit('unsubscribe', room);
     };
   }, [socket, event, room, handler]);
+}
+
+export type OpsApi = ReturnType<typeof createOpsClient>;
+export type StaffRole = 'staff' | 'kitchen' | 'admin';
+
+/** What the ops console gets from its host: the Ops BFF client, the ops socket room and the signed-in role. */
+export interface OpsContextValue {
+  api: OpsApi;
+  socket: LiveSocket | null;
+  role: StaffRole;
+  notify: (t: Toast) => void;
+}
+
+export const OpsContext = createContext<OpsContextValue | null>(null);
+
+export function useOps(): OpsContextValue {
+  const ctx = useContext(OpsContext);
+  if (!ctx) throw new Error('useOps must be used inside the ops host');
+  return ctx;
 }

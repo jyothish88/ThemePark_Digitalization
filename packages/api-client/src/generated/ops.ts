@@ -75,8 +75,25 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Average wait per zone */
+    /** Average wait and outline per zone */
     get: operations['getOpsHeatmap'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ops/cafes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Cafés for the kitchen board */
+    get: operations['getOpsCafes'];
     put?: never;
     post?: never;
     delete?: never;
@@ -408,6 +425,43 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Error */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            message: string;
+            traceId?: string;
+            details?: unknown;
+          };
+        };
+      };
+    };
+  };
+  getOpsCafes: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            name: string;
+          }[];
+        };
       };
       /** @description Error */
       default: {

@@ -262,3 +262,57 @@ Phase 5, first task: Expo app shell (router, auth screens, API client and socket
 
 ### Next
 Phase 6. Before that: run the app on a real phone with Expo Go (`pnpm --filter @parkpal/shell start`, same Wi-Fi) to tick native for Gate 5.
+
+## Phase 6: Web runtime MFEs and ops console (2026-12-12)
+
+### Done
+- Module Federation 2 with Rsbuild. `packages/config/rsbuild-mfe.mjs` is the one config the host and every remote use:
+  - shared singletons: react, react-dom, react-native-web, react-native-svg, react-query, `@parkpal/ui`, `@parkpal/shell-sdk`, `@parkpal/contracts`;
+  - `react-native` → `react-native-web`, and `.web.tsx` files picked first.
+- Remotes `mfe_wait` (3101), `mfe_pass` (3102), `mfe_dining` (3103) and `mfe_ops` (3104). Scripts: `pnpm web:build` and `pnpm web:dev`.
+- `apps/web-host` (port 3300):
+  - reads `/mfe-manifest.json` at start-up and registers the remotes at run time;
+  - provides the same `ShellContext` as the Expo app, so the MFE code is unchanged;
+  - has a small pushState router and an error boundary with Suspense around each remote;
+  - the `/ops` area signs in separately against the Ops BFF.
+- `shell-sdk`:
+  - `createAuth` (moved out of the Expo app, so both hosts share the token refresh logic);
+  - `OpsContext`/`useOps` for the ops console.
+- `mfe-ops`:
+  - KPI tiles;
+  - zone heatmap drawn from the custom map's zone outlines (the Ops BFF heatmap now returns `polygon`);
+  - alert feed;
+  - rides table with a pause/reopen dialog that asks for a reason;
+  - pass capacity editor per return window;
+  - kitchen kanban: drag a ticket to the next column, or use its button (keyboard and screen readers);
+  - role guard: kitchen staff see only the kitchen board. The BFF enforces roles anyway.
+  - Live updates over the "ops" socket room.
+- New Ops BFF route `GET /ops/cafes` (with the OpenAPI entry; the client was regenerated).
+- `scripts/serve-static.mjs`: CORS static server for versioned remote folders.
+- Fixes found along the way:
+  - On paused or closed rides the "get a pass" button is now disabled with an explanation.
+  - `Button` takes an `accessibilityLabel` (all ops buttons were announced as just "Pause").
+  - `ResponsiveSplitView` keys its phone-layout children.
+  - The Playwright test dates its ticket by the slot's park day, so it also passes just before midnight.
+
+### Gate 6 results
+- MFE swap without a host rebuild: **passed**. Steps and screenshots are in `docs/evidence/gate6-mfe-swap.md`.
+  - Only `mfe-pass` was rebuilt and only the deployed `mfe-manifest.json` was edited.
+  - A checksum of every other host file matched before and after.
+- An ops user paused Sky Drop in the browser, and the guest page switched to "Paused · Technical" live (CDC → Socket.IO).
+- A guest token gets 403 on `GET /ops/kpis`, `/ops/rides`, `/ops/alerts` and `/ops/cafes`, and on `PATCH /ops/rides/:id/status`. No token gets 401.
+- `pnpm lint` clean, `pnpm typecheck` (19 tasks), `pnpm test` (28 tasks), `pnpm web:build` (5 tasks).
+- Phase 5 Playwright test still passes after the auth move.
+
+### Deviations
+- Ports: the web host runs on 3300 because Loki and Tempo hold 3100 and 3200. `CORS_ORIGINS` now includes `http://localhost:3300`.
+- The web host signs in only; sign-up and onboarding stay in the Expo app.
+- The ops role in the web host is read from the JWT, only to choose what to show.
+- The kanban drag uses PanResponder (it works with mouse and touch). There's no drop preview, only the snap-back animation.
+
+### Notes
+- Found earlier: when Redis is down, `POST /auth/login` hangs instead of failing fast (the rate limiter waits on Redis). Fix in Phase 8.
+- `react-native-svg`'s web build imports native-only modules. They are stubbed (`packages/config/shims`), and missing exports are warnings.
+
+### Next
+Phase 7: observability and load (OTel in all services, Grafana dashboards and alerts, k6 opening-rush and lunch-peak).

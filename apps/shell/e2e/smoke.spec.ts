@@ -19,12 +19,19 @@ const code = `PW-${randomUUID().slice(0, 8)}`;
 
 test.beforeAll(async () => {
   await db.connect();
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: env.PARK_TZ ?? 'Asia/Kolkata' }).format(new Date());
-  await db.query(`insert into tickets (code, wristband_id, park_date, party_size) values ($1, $1, $2, 3)`, [code, today]);
-  // A return window happening now, so the test works at any hour.
+  // A return window starting soon, so the test works at any hour. The ticket is dated by the window's park day,
+  // so a run just before midnight still matches.
+  const start = new Date(Date.now() + 5 * 60_000);
+  const parkDay = new Intl.DateTimeFormat('en-CA', {
+    timeZone: env.PARK_TZ ?? 'Asia/Kolkata',
+  }).format(start);
+  await db.query(
+    `insert into tickets (code, wristband_id, park_date, party_size) values ($1, $1, $2, 3)`,
+    [code, parkDay],
+  );
   const { rows } = await db.query(
-    `insert into pass_slots (ride_id, window_start, window_end, capacity) values ($1, now() + interval '5 minutes', now() + interval '65 minutes', 30) returning id`,
-    [RIDE],
+    `insert into pass_slots (ride_id, window_start, window_end, capacity) values ($1, $2, $2::timestamptz + interval '1 hour', 30) returning id`,
+    [RIDE, start.toISOString()],
   );
   slots.push(rows[0].id);
 });
@@ -34,7 +41,10 @@ test.afterAll(async () => {
   await db.end();
 });
 
-test('sign up → family → book a pass → order food → see READY after the kitchen marks it', async ({ page, request }) => {
+test('sign up → family → book a pass → order food → see READY after the kitchen marks it', async ({
+  page,
+  request,
+}) => {
   // Sign up
   await page.goto('/');
   await page.getByRole('button', { name: 'Create account' }).first().click();
@@ -56,10 +66,15 @@ test('sign up → family → book a pass → order food → see READY after the 
 
   // Book a pass (deep link from Explore into the Pass MFE)
   await page.goto(`/passes/book?ride=${RIDE}`);
-  await page.getByRole('button', { name: /places left/ }).first().click();
+  await page
+    .getByRole('button', { name: /places left/ })
+    .first()
+    .click();
   await page.getByRole('button', { name: '2', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm pass' }).click();
-  await expect(page.getByRole('img', { name: /Entry code for Crystal Maze, party of 2/ })).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: /Entry code for Crystal Maze, party of 2/ }),
+  ).toBeVisible();
 
   // Order food
   await page.goto('/cafe/dino-diner');
@@ -70,13 +85,20 @@ test('sign up → family → book a pass → order food → see READY after the 
   const orderId = page.url().split('/order/')[1]!;
 
   // The kitchen advances it through the Ops BFF; the guest screen updates live.
-  const login = await request.post(`${OPS}/auth/login`, { data: { email: env.DEMO_KITCHEN_EMAIL, password: env.DEMO_PASSWORD } });
+  const login = await request.post(`${OPS}/auth/login`, {
+    data: { email: env.DEMO_KITCHEN_EMAIL, password: env.DEMO_PASSWORD },
+  });
   const { accessToken } = await login.json();
   const auth = { authorization: `Bearer ${accessToken}` };
   for (const status of ['PREPARING', 'READY']) {
-    const r = await request.patch(`${OPS}/ops/orders/${orderId}/status`, { headers: auth, data: { status } });
+    const r = await request.patch(`${OPS}/ops/orders/${orderId}/status`, {
+      headers: auth,
+      data: { status },
+    });
     expect(r.status()).toBe(200);
   }
-  await expect(page.getByRole('heading', { name: 'Ready for pickup' })).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByRole('heading', { name: 'Ready for pickup' })).toBeVisible({
+    timeout: 5_000,
+  });
   await expect(page.getByText(/Go to window \d/)).toBeVisible();
 });

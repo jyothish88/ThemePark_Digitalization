@@ -1,0 +1,6 @@
+{
+  "mfe_wait": "http://localhost:3101/mf-manifest.json",
+  "mfe_pass": "http://localhost:3102/mf-manifest.json",
+  "mfe_dining": "http://localhost:3103/mf-manifest.json",
+  "mfe_ops": "http://localhost:3104/mf-manifest.json"
+}

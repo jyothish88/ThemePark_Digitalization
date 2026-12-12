@@ -1,0 +1,38 @@
+{
+  "name": "@parkpal/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file=../../.env dist/migrate-cli.js",
+    "db:reset": "node --env-file=../../.env dist/reset.js",
+    "seed": "node --env-file=../../.env dist/seed.js"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@parkpal/contracts": "workspace:*",
+    "@parkpal/park-data": "workspace:*",
+    "argon2": "^0.45.2",
+    "drizzle-orm": "^0.45.4",
+    "mongoose": "^9.13.4",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@parkpal/config": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11"
+  }
+}

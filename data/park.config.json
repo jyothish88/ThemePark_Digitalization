@@ -1,0 +1,204 @@
+{
+  "park": {
+    "name": "Wonder Valley Adventure Park",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "opens": "09:00",
+    "closes": "21:00",
+    "passSlotMinutes": 60,
+    "maxActivePassesPerTicket": 3
+  },
+  "zones": [
+    { "id": "adventure-ridge", "name": "Adventure Ridge", "color": "#D85A30", "polygon": [[20, 20], [360, 20], [360, 400], [20, 400]] },
+    { "id": "fantasy-kingdom", "name": "Fantasy Kingdom", "color": "#7F77DD", "polygon": [[640, 20], [980, 20], [980, 400], [640, 400]] },
+    { "id": "kids-cove", "name": "Kids Cove", "color": "#639922", "polygon": [[20, 420], [360, 420], [360, 840], [20, 840]] },
+    { "id": "splash-lagoon", "name": "Splash Lagoon", "color": "#378ADD", "polygon": [[640, 420], [980, 420], [980, 840], [640, 840]] },
+    { "id": "food-plaza", "name": "Food Plaza", "color": "#BA7517", "polygon": [[380, 300], [620, 300], [620, 840], [380, 840]] },
+    { "id": "main-gate", "name": "Main Gate", "color": "#888780", "polygon": [[380, 860], [620, 860], [620, 990], [380, 990]] }
+  ],
+  "rides": [
+    { "id": "thunder-loop", "zoneId": "adventure-ridge", "name": "Thunder Loop", "description": "Triple-inversion steel coaster through the canyon walls.", "category": "thrill", "minHeightCm": 140, "throughputPerHr": 1200, "durationMin": 3, "thrillLevel": 5, "rainSensitive": true, "popularity": 0.95, "x": 120, "y": 90 },
+    { "id": "sky-drop", "zoneId": "adventure-ridge", "name": "Sky Drop", "description": "A 60 m free-fall tower with a view of the whole park.", "category": "thrill", "minHeightCm": 130, "throughputPerHr": 800, "durationMin": 2, "thrillLevel": 5, "rainSensitive": true, "popularity": 0.9, "x": 290, "y": 80 },
+    { "id": "canyon-runner", "zoneId": "adventure-ridge", "name": "Canyon Runner", "description": "Mine-train coaster racing between red rock ridges.", "category": "thrill", "minHeightCm": 120, "throughputPerHr": 1400, "durationMin": 4, "thrillLevel": 4, "rainSensitive": true, "popularity": 0.8, "x": 80, "y": 250 },
+    { "id": "temple-quest", "zoneId": "adventure-ridge", "name": "Temple Quest", "description": "Indoor dark ride hunting a lost golden idol.", "category": "dark", "minHeightCm": 110, "throughputPerHr": 1600, "durationMin": 6, "thrillLevel": 3, "rainSensitive": false, "popularity": 0.75, "x": 220, "y": 200 },
+    { "id": "rapids-rush", "zoneId": "adventure-ridge", "name": "Rapids Rush", "description": "Round rafts spinning down a white-water river.", "category": "water", "minHeightCm": 110, "throughputPerHr": 1800, "durationMin": 7, "thrillLevel": 3, "rainSensitive": false, "popularity": 0.7, "x": 300, "y": 330 },
+    { "id": "vortex-spinner", "zoneId": "adventure-ridge", "name": "Vortex Spinner", "description": "High-speed spinning arm that flips riders sideways.", "category": "thrill", "minHeightCm": 120, "throughputPerHr": 900, "durationMin": 2, "thrillLevel": 4, "rainSensitive": true, "popularity": 0.6, "x": 140, "y": 360 },
+
+    { "id": "dragon-flight", "zoneId": "fantasy-kingdom", "name": "Dragon Flight", "description": "Family coaster soaring around the castle towers.", "category": "family", "minHeightCm": 100, "throughputPerHr": 1500, "durationMin": 3, "thrillLevel": 3, "rainSensitive": true, "popularity": 0.85, "x": 720, "y": 90 },
+    { "id": "enchanted-voyage", "zoneId": "fantasy-kingdom", "name": "Enchanted Voyage", "description": "Gentle boat ride through storybook scenes.", "category": "dark", "minHeightCm": 0, "throughputPerHr": 2000, "durationMin": 8, "thrillLevel": 1, "rainSensitive": false, "popularity": 0.65, "x": 880, "y": 100 },
+    { "id": "magic-teacups", "zoneId": "fantasy-kingdom", "name": "Magic Teacups", "description": "Spin your own teacup as fast as you dare.", "category": "family", "minHeightCm": 90, "throughputPerHr": 1200, "durationMin": 2, "thrillLevel": 2, "rainSensitive": false, "popularity": 0.55, "x": 700, "y": 260 },
+    { "id": "wizard-tower", "zoneId": "fantasy-kingdom", "name": "Wizard Tower", "description": "Launch coaster that blasts straight up the tower.", "category": "thrill", "minHeightCm": 130, "throughputPerHr": 700, "durationMin": 2, "thrillLevel": 5, "rainSensitive": true, "popularity": 0.88, "x": 900, "y": 240 },
+    { "id": "crystal-maze", "zoneId": "fantasy-kingdom", "name": "Crystal Maze", "description": "Walk-through mirror maze with hidden puzzles.", "category": "show", "minHeightCm": 0, "throughputPerHr": 1000, "durationMin": 10, "thrillLevel": 1, "rainSensitive": false, "popularity": 0.4, "x": 800, "y": 350 },
+
+    { "id": "mini-coaster", "zoneId": "kids-cove", "name": "Mini Coaster", "description": "A first roller coaster with small, gentle dips.", "category": "kids", "minHeightCm": 90, "throughputPerHr": 900, "durationMin": 2, "thrillLevel": 2, "rainSensitive": true, "popularity": 0.7, "x": 90, "y": 480 },
+    { "id": "bumble-flyers", "zoneId": "kids-cove", "name": "Bumble Flyers", "description": "Pilot a bumblebee up and down around the hive.", "category": "kids", "minHeightCm": 90, "throughputPerHr": 700, "durationMin": 2, "thrillLevel": 1, "rainSensitive": true, "popularity": 0.5, "x": 250, "y": 470 },
+    { "id": "pirate-ship-jr", "zoneId": "kids-cove", "name": "Pirate Ship Jr", "description": "A small swinging pirate ship.", "category": "kids", "minHeightCm": 100, "throughputPerHr": 1000, "durationMin": 3, "thrillLevel": 2, "rainSensitive": false, "popularity": 0.55, "x": 120, "y": 620 },
+    { "id": "choo-choo-train", "zoneId": "kids-cove", "name": "Choo Choo Train", "description": "Slow train loop around the cove's animal statues.", "category": "kids", "minHeightCm": 0, "throughputPerHr": 1300, "durationMin": 6, "thrillLevel": 1, "rainSensitive": false, "popularity": 0.45, "x": 280, "y": 600 },
+    { "id": "bouncy-castle-climb", "zoneId": "kids-cove", "name": "Bouncy Castle Climb", "description": "Soft-play climbing castle with slides.", "category": "kids", "minHeightCm": 0, "throughputPerHr": 600, "durationMin": 5, "thrillLevel": 1, "rainSensitive": true, "popularity": 0.35, "x": 100, "y": 780 },
+    { "id": "frog-hopper", "zoneId": "kids-cove", "name": "Frog Hopper", "description": "A small bouncing drop tower.", "category": "kids", "minHeightCm": 100, "throughputPerHr": 500, "durationMin": 1, "thrillLevel": 2, "rainSensitive": true, "popularity": 0.5, "x": 270, "y": 760 },
+
+    { "id": "tidal-wave", "zoneId": "splash-lagoon", "name": "Tidal Wave", "description": "A boat drops 20 m into a giant splash.", "category": "water", "minHeightCm": 120, "throughputPerHr": 1400, "durationMin": 4, "thrillLevel": 4, "rainSensitive": true, "popularity": 0.85, "x": 720, "y": 480 },
+    { "id": "lazy-river", "zoneId": "splash-lagoon", "name": "Lazy River", "description": "Float on a tube around the lagoon.", "category": "water", "minHeightCm": 0, "throughputPerHr": 2000, "durationMin": 15, "thrillLevel": 1, "rainSensitive": true, "popularity": 0.5, "x": 900, "y": 500 },
+    { "id": "log-flume", "zoneId": "splash-lagoon", "name": "Log Flume", "description": "Classic log boat with two splash drops.", "category": "water", "minHeightCm": 110, "throughputPerHr": 1600, "durationMin": 5, "thrillLevel": 3, "rainSensitive": true, "popularity": 0.8, "x": 700, "y": 650 },
+    { "id": "splash-pad", "zoneId": "splash-lagoon", "name": "Splash Pad", "description": "Fountains and water cannons for little ones.", "category": "kids", "minHeightCm": 0, "throughputPerHr": 800, "durationMin": 10, "thrillLevel": 1, "rainSensitive": true, "popularity": 0.4, "x": 880, "y": 680 },
+    { "id": "aqua-twister", "zoneId": "splash-lagoon", "name": "Aqua Twister", "description": "Enclosed body slide with a trap-door start.", "category": "water", "minHeightCm": 130, "throughputPerHr": 600, "durationMin": 1, "thrillLevel": 5, "rainSensitive": true, "popularity": 0.75, "x": 800, "y": 790 },
+
+    { "id": "grand-carousel", "zoneId": "food-plaza", "name": "Grand Carousel", "description": "Two-level carousel at the heart of the park.", "category": "family", "minHeightCm": 0, "throughputPerHr": 1500, "durationMin": 4, "thrillLevel": 1, "rainSensitive": false, "popularity": 0.45, "x": 500, "y": 560 },
+    { "id": "park-railroad", "zoneId": "main-gate", "name": "Park Railroad", "description": "Steam train circling the whole park.", "category": "family", "minHeightCm": 0, "throughputPerHr": 1800, "durationMin": 12, "thrillLevel": 1, "rainSensitive": false, "popularity": 0.4, "x": 450, "y": 930 }
+  ],
+  "cafes": [
+    { "id": "canyon-grill", "zoneId": "adventure-ridge", "name": "Canyon Grill", "cuisine": "Grills and wraps", "x": 60, "y": 140, "prepCapacityPer15Min": 40, "pickupWindows": 3, "opens": "10:30", "closes": "20:30" },
+    { "id": "castle-bakery", "zoneId": "fantasy-kingdom", "name": "Castle Bakery", "cuisine": "Bakes and desserts", "x": 960, "y": 330, "prepCapacityPer15Min": 50, "pickupWindows": 2, "opens": "09:00", "closes": "21:00" },
+    { "id": "dino-diner", "zoneId": "kids-cove", "name": "Dino Diner", "cuisine": "Burgers and kids meals", "x": 320, "y": 690, "prepCapacityPer15Min": 60, "pickupWindows": 4, "opens": "10:30", "closes": "20:30" },
+    { "id": "lagoon-shack", "zoneId": "splash-lagoon", "name": "Lagoon Shack", "cuisine": "Snacks and coolers", "x": 950, "y": 600, "prepCapacityPer15Min": 45, "pickupWindows": 2, "opens": "10:00", "closes": "19:00" },
+    { "id": "plaza-food-hall", "zoneId": "food-plaza", "name": "Plaza Food Hall", "cuisine": "Indian thalis and chaat", "x": 450, "y": 400, "prepCapacityPer15Min": 90, "pickupWindows": 6, "opens": "10:30", "closes": "21:00" },
+    { "id": "noodle-ninja", "zoneId": "food-plaza", "name": "Noodle Ninja", "cuisine": "Noodles and rice bowls", "x": 560, "y": 700, "prepCapacityPer15Min": 55, "pickupWindows": 3, "opens": "11:00", "closes": "21:00" },
+    { "id": "pirate-pizza", "zoneId": "splash-lagoon", "name": "Pirate Pizza", "cuisine": "Wood-fired pizza", "x": 680, "y": 560, "prepCapacityPer15Min": 40, "pickupWindows": 3, "opens": "11:00", "closes": "20:30" },
+    { "id": "gate-cafe", "zoneId": "main-gate", "name": "Gate Cafe", "cuisine": "Coffee and breakfast", "x": 580, "y": 920, "prepCapacityPer15Min": 35, "pickupWindows": 2, "opens": "09:00", "closes": "21:00" },
+    { "id": "frosty-floats", "zoneId": "kids-cove", "name": "Frosty Floats", "cuisine": "Ice cream and shakes", "x": 200, "y": 540, "prepCapacityPer15Min": 70, "pickupWindows": 2, "opens": "11:00", "closes": "21:00" }
+  ],
+  "menus": [
+    { "cafeId": "canyon-grill", "categories": [
+      { "name": "Mains", "items": [
+        { "id": "cg-paneer-tikka-wrap", "name": "Paneer tikka wrap", "priceCents": 32900, "prepMin": 8, "veg": true, "allergens": ["dairy", "gluten"] },
+        { "id": "cg-chicken-tikka-wrap", "name": "Chicken tikka wrap", "priceCents": 36900, "prepMin": 9, "veg": false, "allergens": ["dairy", "gluten"] },
+        { "id": "cg-smoky-burger", "name": "Smoky canyon burger", "priceCents": 39900, "prepMin": 10, "veg": false, "allergens": ["gluten", "egg", "sesame"] }
+      ]},
+      { "name": "Sides and drinks", "items": [
+        { "id": "cg-peri-fries", "name": "Peri peri fries", "priceCents": 17900, "prepMin": 5, "veg": true, "allergens": [] },
+        { "id": "cg-corn-cup", "name": "Butter corn cup", "priceCents": 12900, "prepMin": 3, "veg": true, "allergens": ["dairy"] },
+        { "id": "cg-lime-soda", "name": "Fresh lime soda", "priceCents": 9900, "prepMin": 2, "veg": true, "allergens": [] }
+      ]}
+    ]},
+    { "cafeId": "castle-bakery", "categories": [
+      { "name": "Bakes", "items": [
+        { "id": "cb-choco-croissant", "name": "Chocolate croissant", "priceCents": 18900, "prepMin": 2, "veg": true, "allergens": ["gluten", "dairy", "egg"] },
+        { "id": "cb-veg-puff", "name": "Veg puff", "priceCents": 8900, "prepMin": 3, "veg": true, "allergens": ["gluten"] },
+        { "id": "cb-castle-cupcake", "name": "Castle cupcake", "priceCents": 14900, "prepMin": 1, "veg": true, "allergens": ["gluten", "dairy", "egg"] },
+        { "id": "cb-brownie", "name": "Walnut brownie", "priceCents": 16900, "prepMin": 1, "veg": true, "allergens": ["gluten", "dairy", "nuts", "egg"] }
+      ]},
+      { "name": "Drinks", "items": [
+        { "id": "cb-cappuccino", "name": "Cappuccino", "priceCents": 15900, "prepMin": 3, "veg": true, "allergens": ["dairy"] },
+        { "id": "cb-hot-chocolate", "name": "Royal hot chocolate", "priceCents": 17900, "prepMin": 3, "veg": true, "allergens": ["dairy"] }
+      ]}
+    ]},
+    { "cafeId": "dino-diner", "categories": [
+      { "name": "Burgers", "items": [
+        { "id": "dd-trex-burger", "name": "T-Rex burger", "priceCents": 34900, "prepMin": 10, "veg": false, "allergens": ["gluten", "egg", "sesame"] },
+        { "id": "dd-veggie-raptor", "name": "Veggie raptor burger", "priceCents": 29900, "prepMin": 9, "veg": true, "allergens": ["gluten", "sesame"] }
+      ]},
+      { "name": "Kids", "items": [
+        { "id": "dd-nugget-box", "name": "Kids nugget box", "priceCents": 19900, "prepMin": 6, "veg": false, "allergens": ["gluten"] },
+        { "id": "dd-mini-pizza", "name": "Kids mini pizza", "priceCents": 19900, "prepMin": 8, "veg": true, "allergens": ["gluten", "dairy"] },
+        { "id": "dd-fruit-cup", "name": "Fruit cup", "priceCents": 9900, "prepMin": 2, "veg": true, "allergens": [] }
+      ]},
+      { "name": "Sides", "items": [
+        { "id": "dd-volcano-fries", "name": "Volcano fries", "priceCents": 14900, "prepMin": 5, "veg": true, "allergens": [] },
+        { "id": "dd-mango-shake", "name": "Mango shake", "priceCents": 13900, "prepMin": 3, "veg": true, "allergens": ["dairy"] }
+      ]}
+    ]},
+    { "cafeId": "lagoon-shack", "categories": [
+      { "name": "Snacks", "items": [
+        { "id": "ls-nachos", "name": "Loaded nachos", "priceCents": 24900, "prepMin": 5, "veg": true, "allergens": ["dairy"] },
+        { "id": "ls-fish-fingers", "name": "Fish fingers", "priceCents": 29900, "prepMin": 8, "veg": false, "allergens": ["gluten", "egg"] },
+        { "id": "ls-masala-corn", "name": "Masala corn", "priceCents": 11900, "prepMin": 3, "veg": true, "allergens": [] }
+      ]},
+      { "name": "Coolers", "items": [
+        { "id": "ls-watermelon-cooler", "name": "Watermelon cooler", "priceCents": 11900, "prepMin": 2, "veg": true, "allergens": [] },
+        { "id": "ls-coconut-water", "name": "Tender coconut water", "priceCents": 8900, "prepMin": 1, "veg": true, "allergens": [] },
+        { "id": "ls-blue-lagoon", "name": "Blue lagoon mocktail", "priceCents": 14900, "prepMin": 2, "veg": true, "allergens": [] }
+      ]}
+    ]},
+    { "cafeId": "plaza-food-hall", "categories": [
+      { "name": "Thalis", "items": [
+        { "id": "pf-north-thali", "name": "North Indian thali", "priceCents": 44900, "prepMin": 7, "veg": true, "allergens": ["dairy", "gluten"] },
+        { "id": "pf-south-thali", "name": "South Indian thali", "priceCents": 41900, "prepMin": 7, "veg": true, "allergens": [] },
+        { "id": "pf-chicken-biryani", "name": "Chicken biryani", "priceCents": 39900, "prepMin": 6, "veg": false, "allergens": ["dairy"] }
+      ]},
+      { "name": "Chaat", "items": [
+        { "id": "pf-pani-puri", "name": "Pani puri", "priceCents": 12900, "prepMin": 4, "veg": true, "allergens": ["gluten"] },
+        { "id": "pf-pav-bhaji", "name": "Pav bhaji", "priceCents": 19900, "prepMin": 6, "veg": true, "allergens": ["gluten", "dairy"] },
+        { "id": "pf-masala-dosa", "name": "Masala dosa", "priceCents": 17900, "prepMin": 7, "veg": true, "allergens": [] }
+      ]},
+      { "name": "Drinks", "items": [
+        { "id": "pf-sweet-lassi", "name": "Sweet lassi", "priceCents": 10900, "prepMin": 2, "veg": true, "allergens": ["dairy"] }
+      ]}
+    ]},
+    { "cafeId": "noodle-ninja", "categories": [
+      { "name": "Bowls", "items": [
+        { "id": "nn-hakka-noodles", "name": "Veg hakka noodles", "priceCents": 27900, "prepMin": 8, "veg": true, "allergens": ["gluten", "soy"] },
+        { "id": "nn-chilli-chicken-bowl", "name": "Chilli chicken rice bowl", "priceCents": 33900, "prepMin": 9, "veg": false, "allergens": ["soy"] },
+        { "id": "nn-tofu-ramen", "name": "Tofu ramen", "priceCents": 34900, "prepMin": 10, "veg": true, "allergens": ["gluten", "soy", "sesame"] },
+        { "id": "nn-prawn-fried-rice", "name": "Prawn fried rice", "priceCents": 36900, "prepMin": 9, "veg": false, "allergens": ["shellfish", "soy", "egg"] }
+      ]},
+      { "name": "Sides", "items": [
+        { "id": "nn-veg-momos", "name": "Veg momos", "priceCents": 17900, "prepMin": 7, "veg": true, "allergens": ["gluten"] },
+        { "id": "nn-iced-tea", "name": "Lemon iced tea", "priceCents": 9900, "prepMin": 1, "veg": true, "allergens": [] }
+      ]}
+    ]},
+    { "cafeId": "pirate-pizza", "categories": [
+      { "name": "Pizza", "items": [
+        { "id": "pp-margherita", "name": "Margherita", "priceCents": 32900, "prepMin": 9, "veg": true, "allergens": ["gluten", "dairy"] },
+        { "id": "pp-tandoori-paneer", "name": "Tandoori paneer pizza", "priceCents": 38900, "prepMin": 10, "veg": true, "allergens": ["gluten", "dairy"] },
+        { "id": "pp-pepperoni", "name": "Captain's pepperoni", "priceCents": 42900, "prepMin": 10, "veg": false, "allergens": ["gluten", "dairy"] }
+      ]},
+      { "name": "Sides", "items": [
+        { "id": "pp-garlic-bread", "name": "Garlic bread", "priceCents": 15900, "prepMin": 5, "veg": true, "allergens": ["gluten", "dairy"] },
+        { "id": "pp-cola", "name": "Cola", "priceCents": 7900, "prepMin": 1, "veg": true, "allergens": [] }
+      ]}
+    ]},
+    { "cafeId": "gate-cafe", "categories": [
+      { "name": "Breakfast", "items": [
+        { "id": "gc-poha", "name": "Poha", "priceCents": 11900, "prepMin": 4, "veg": true, "allergens": ["nuts"] },
+        { "id": "gc-egg-sandwich", "name": "Egg mayo sandwich", "priceCents": 16900, "prepMin": 4, "veg": false, "allergens": ["gluten", "egg"] },
+        { "id": "gc-upma", "name": "Upma", "priceCents": 10900, "prepMin": 4, "veg": true, "allergens": [] }
+      ]},
+      { "name": "Coffee", "items": [
+        { "id": "gc-filter-coffee", "name": "Filter coffee", "priceCents": 8900, "prepMin": 2, "veg": true, "allergens": ["dairy"] },
+        { "id": "gc-cold-brew", "name": "Cold brew", "priceCents": 17900, "prepMin": 1, "veg": true, "allergens": [] }
+      ]}
+    ]},
+    { "cafeId": "frosty-floats", "categories": [
+      { "name": "Ice cream", "items": [
+        { "id": "ff-kulfi-stick", "name": "Malai kulfi stick", "priceCents": 9900, "prepMin": 1, "veg": true, "allergens": ["dairy", "nuts"] },
+        { "id": "ff-sundae", "name": "Rainbow sundae", "priceCents": 19900, "prepMin": 3, "veg": true, "allergens": ["dairy"] },
+        { "id": "ff-mango-sorbet", "name": "Mango sorbet", "priceCents": 13900, "prepMin": 1, "veg": true, "allergens": [] }
+      ]},
+      { "name": "Shakes", "items": [
+        { "id": "ff-oreo-shake", "name": "Cookie crumble shake", "priceCents": 18900, "prepMin": 3, "veg": true, "allergens": ["dairy", "gluten"] },
+        { "id": "ff-strawberry-shake", "name": "Strawberry shake", "priceCents": 16900, "prepMin": 3, "veg": true, "allergens": ["dairy"] }
+      ]}
+    ]}
+  ],
+  "shows": [
+    { "id": "grand-parade", "name": "Grand Character Parade", "durationMin": 30, "times": ["13:00", "17:30"], "route": [[500, 860], [500, 560], [500, 320], [330, 210], [670, 210], [500, 320]] },
+    { "id": "pirate-stunt-show", "name": "Pirate Stunt Show", "durationMin": 25, "times": ["12:00", "15:00", "18:00"], "route": [[840, 760]] },
+    { "id": "dragon-dance", "name": "Dragon Dance at the Castle", "durationMin": 15, "times": ["11:30", "14:30", "16:30"], "route": [[800, 180]] },
+    { "id": "fireworks-finale", "name": "Fireworks Finale", "durationMin": 15, "times": ["20:45"], "route": [[500, 150]] }
+  ],
+  "walkways": {
+    "nodes": [
+      { "id": "gate", "x": 500, "y": 900 },
+      { "id": "plaza-south", "x": 500, "y": 820 },
+      { "id": "plaza-centre", "x": 500, "y": 560 },
+      { "id": "plaza-north", "x": 500, "y": 320 },
+      { "id": "adventure-hub", "x": 250, "y": 230 },
+      { "id": "fantasy-hub", "x": 780, "y": 220 },
+      { "id": "kids-hub", "x": 200, "y": 630 },
+      { "id": "splash-hub", "x": 800, "y": 620 }
+    ],
+    "edges": [
+      ["gate", "plaza-south"],
+      ["plaza-south", "plaza-centre"],
+      ["plaza-centre", "plaza-north"],
+      ["plaza-north", "adventure-hub"],
+      ["plaza-north", "fantasy-hub"],
+      ["plaza-centre", "kids-hub"],
+      ["plaza-centre", "splash-hub"],
+      ["kids-hub", "adventure-hub"],
+      ["splash-hub", "fantasy-hub"],
+      ["plaza-south", "kids-hub"],
+      ["plaza-south", "splash-hub"]
+    ]
+  }
+}

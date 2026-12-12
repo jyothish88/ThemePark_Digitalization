@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "setup": "node scripts/gen-env.mjs && pnpm infra:up && node scripts/wait-for.mjs",
+    "setup": "node scripts/gen-env.mjs && pnpm infra:up && node scripts/wait-for.mjs && pnpm db:migrate && pnpm seed",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "eslint .",
@@ -19,7 +19,10 @@
     "infra:obs": "docker compose -f infra/docker-compose.yml --env-file .env --profile core --profile obs up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml --env-file .env --profile core --profile obs down",
     "infra:ps": "docker compose -f infra/docker-compose.yml --env-file .env ps",
-    "infra:wait": "node scripts/wait-for.mjs"
+    "infra:wait": "node scripts/wait-for.mjs",
+    "db:migrate": "pnpm --filter @parkpal/db build && pnpm --filter @parkpal/db db:migrate",
+    "db:reset": "pnpm --filter @parkpal/db... build && pnpm --filter @parkpal/db db:reset",
+    "seed": "pnpm --filter @parkpal/db... build && pnpm --filter @parkpal/db seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -4,7 +4,7 @@ Source of truth: `ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md` · Prompt: `AGENT_BU
 
 ## Phase checklist
 - [x] Phase 0 Foundation (CI-on-PR check pending a GitHub repo)
-- [ ] Phase 1 Data and custom world
+- [x] Phase 1 Data and custom world
 - [ ] Phase 2 Domain services
 - [ ] Phase 3 BFF
 - [ ] Phase 4 Streaming and CDC
@@ -63,4 +63,44 @@ Source of truth: `ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md` · Prompt: `AGENT_BU
 - The pnpm build scripts for `protobufjs` were left unapproved (only a version-check postinstall); nothing currently depends on it running.
 
 ### Next
-Phase 1, first task: `data/schema.ts` and `data/park.config.json` (custom world).
+See Phase 1.
+
+---
+
+## Phase 1: Data and custom world (2026-12-12)
+
+### Done
+- `data/` → `@parkpal/park-data`: Zod schema with cross-reference checks (unique ids, zone references, every ride/café inside its zone polygon, every café has a menu, walkway edges valid), `park.config.json` (Wonder Valley Adventure Park: 6 zones, 24 rides, 9 cafés, 51 menu items, 4 shows, 8-node walkway graph), crowd model (`arrivalCurve`, `dayFactor`, `queueLength`, `estimateWaitMin`), park-time helpers (DST-safe local→UTC), placeholder map generator → `data/map/park-map.svg`.
+- `packages/db` → `@parkpal/db`: Drizzle schema for all tables in guide C4 with check constraints and the partial unique index; generated SQL migration + custom CDC publication migration; Mongo models (time-series `footfall`, `wait_history`; `ride_status_history`, `menus`, `notifications`); `db:migrate`, `db:reset` (refuses in production), idempotent `seed`.
+- Root scripts: `db:migrate`, `db:reset`, `seed`; `setup` now also migrates and seeds.
+
+### Gate 1 results
+| Check | Result | Command |
+|---|---|---|
+| Reset then seed twice, identical counts | PASS: zones 6, rides 24, cafés 9, pass_slots 288, users 53, tickets 51, family_members 147, menus 9, footfall 34,560, wait_history 34,560, ride_status_history 120 (both runs) | `pnpm --filter @parkpal/db db:reset`, then `seed` ×2 + diff |
+| No duplicates after rerun | PASS (0 duplicate emails, 0 duplicate slots) | SQL count vs count distinct |
+| Config validates; every ride/café inside its zone | PASS | `data.test.ts` |
+| Schema rejects bad data (outside zone, duplicate id, unknown zone, café without menu) | PASS | `data.test.ts` |
+| Map has an element for every zone/ride/café/show id, and matches the committed file | PASS | `data.test.ts` |
+| Slots stored in UTC, 09:00–21:00 park time | PASS | SQL with `at time zone 'Asia/Kolkata'` |
+| DB rejects overbooking (`booked > capacity`) | PASS | `pass_slots_booked` check violated |
+| DB rejects a 2nd active pass on the same ride/day | PASS | `reservations_one_active_per_ride` violated |
+| DB rejects impossible heights | PASS | `family_height_range` violated |
+| CDC publication = rides, reservations, orders | PASS | `pg_publication_tables` + `migrations.test.ts` |
+| Mongo time-series collections | PASS (`footfall`, `wait_history`) | `getCollectionInfos({type:'timeseries'})` |
+| Lint / typecheck / tests | PASS (31 tests across 4 packages) | `pnpm lint && pnpm typecheck && pnpm test` |
+
+### Deviations
+- Drizzle instead of Prisma ([ADR 003](docs/adr/003-drizzle-instead-of-prisma.md)).
+- Shared `@parkpal/db` package; data lives in the `@parkpal/park-data` workspace ([ADR 004](docs/adr/004-shared-db-package.md)).
+- The placeholder map is written to `data/map/park-map.svg`; mfe-wait (Phase 5) will import it from there instead of keeping a copy in its own assets.
+- 9 cafés instead of 7 (a dessert stand and a second plaza outlet); 51 menu items, inside the 40–60 range.
+- TypeScript 6 no longer loads Node types by default, so the base tsconfig sets `"types": ["node"]`.
+
+### Notes
+- Demo login: `guest@demo.park`, `staff@demo.park`, `kitchen@demo.park`; the password is `DEMO_PASSWORD` in `.env`.
+- The demo guest's family (Priya 163, Arjun 178, Aarav 112, Mira 98 cm) exercises all three height-filter states.
+- Pass slots are seeded for today's park date only. Phase 2's scheduler will create the next day's slots.
+
+### Next
+Phase 2, first task: `ride-svc` (rides API, footfall consumer, wait calculation).

@@ -2,3 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
   - "services/*"
+  - "data"
+
+# Install scripts: esbuild verifies its platform binary; argon2 ships prebuilt binaries; protobufjs only prints a version hint.
+allowBuilds:
+  esbuild: true
+  argon2: false
+  protobufjs: false

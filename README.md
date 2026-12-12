@@ -47,4 +47,7 @@ None yet.
 |---|---|---|
 | 7 | Code review and security scans | `.coderabbit.yaml`, `.github/workflows/security.yml` |
 | 8 | Observability | `infra/otel`, `infra/grafana`, `services/shared/src/otel.ts` |
+| 5 | Polyglot persistence | `packages/db/src/schema.ts`, `packages/db/migrations/`, `packages/db/src/mongo.ts` |
+| 6 | CDC publication | `packages/db/migrations/0001_cdc_publication.sql` |
+| Custom data and map | | `data/park.config.json`, `data/map/park-map.svg` |
 | Other items | | Filled in as phases complete |

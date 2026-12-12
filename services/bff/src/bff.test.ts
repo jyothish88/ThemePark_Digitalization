@@ -22,6 +22,11 @@ describe('explore helpers', () => {
     expect(r.distanceM).toBeGreaterThanOrEqual(Math.round(Math.hypot(a.x - b.x, a.y - b.y)));
     expect(r.walkMin).toBe(Math.max(1, Math.ceil(r.distanceM / 70)));
   });
+  it('routes from a zone (its centre) to a ride', () => {
+    const r = walkRoute(park, park.zones[0]!.id, park.rides[0]!.id);
+    expect(r.points.length).toBeGreaterThanOrEqual(2);
+    expect(r.walkMin).toBeGreaterThan(0);
+  });
   it('rejects unknown places', () => {
     expect(() => walkRoute(park, 'nowhere', park.rides[0]!.id)).toThrow('Unknown place');
   });

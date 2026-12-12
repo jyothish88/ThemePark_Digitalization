@@ -234,3 +234,31 @@ See Phase 4.
 
 ### Next
 Phase 5, first task: Expo app shell (router, auth screens, API client and socket wiring). Decide the app name and branding first.
+
+## Phase 5: Front end, shell and MFEs 1-3 (2026-12-12)
+
+### Done
+- `apps/shell`: Expo SDK 58 + Expo Router app (web, iOS, Android). Welcome, sign-up/login, ticket link (QR scan on native, typed codes everywhere), family heights, tabs Explore / Passes / Dine / Profile (bottom bar on phones, left rail from 768 px), notifications, profile with push preferences.
+- `packages/shell-sdk`: the only thing MFEs import from the shell (API client, socket, event bus, toasts, `useLiveEvent`). Lint stops MFEs importing each other.
+- `packages/ui`: theme (light/dark), primitives, wait badges, skeletons, empty/error states, split view, bottom sheet, QR code.
+- MFE 1 `mfe-wait`: park map (custom SVG + live markers as accessible buttons, pan/zoom, walking route), filters, ride detail with height check and wait trend.
+- MFE 2 `mfe-pass`: 3-step booking with Idempotency-Key, pass QR with countdown, cancel.
+- MFE 3 `mfe-dining`: cafes, menu + cart + pickup time, live order status over `order:{id}`, QR when READY, Stripe Elements on web.
+- Each MFE is wrapped by `<Mfe>`: feature flag (`EXPO_PUBLIC_MFE_OFF`), error boundary, suspense.
+- Fixes found while running it: the park map now uses inline SVG attributes (react-native-svg ignores `<style>`), drops ARIA/data attributes React web rejects; walking routes accept a zone as the start point.
+
+### Gate 5 results
+- Web, manual run in the browser: sign up → link ticket → add family → Explore (map + list, live waits, weather) → ride detail → walking route → booking flow.
+- Web, Playwright (`pnpm --filter @parkpal/shell e2e`): sign up → family → book a pass (QR shown) → order food → kitchen moves it to READY via the Ops BFF → guest screen shows "Ready for pickup" live. 1/1 passed in 14.5 s.
+- Native: `expo export --platform android --platform ios` bundles both (4 MB Hermes bytecode each). **Not run on a device or emulator yet** (no Android SDK/emulator on this machine; iOS simulator needs macOS).
+- `pnpm lint`, `pnpm typecheck` (17 tasks), `pnpm test` (27 tasks) all pass.
+
+### Deviations
+- Native card payment deferred: Stripe's React Native SDK needs a dev build; native checkout shows "pay at pickup".
+- Web keeps the refresh token in sessionStorage (native uses SecureStore). Upgrade to an httpOnly cookie before production.
+- Turnstile widget not built yet (BFF skips the check when no secret is set).
+- MFEs ship in one bundle; web module federation is Phase 6.
+- Pass booking shows "No windows left today" late in the evening: slots are seeded for park hours. The Playwright test inserts its own current window.
+
+### Next
+Phase 6. Before that: run the app on a real phone with Expo Go (`pnpm --filter @parkpal/shell start`, same Wi-Fi) to tick native for Gate 5.

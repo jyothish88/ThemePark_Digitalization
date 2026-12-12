@@ -33,6 +33,11 @@ export function walkRoute(park: ParkConfig, fromId: string, toId: string) {
     ...park.walkways.nodes.map((n) => [n.id, n] as const),
     ...park.rides.map((r) => [r.id, r] as const),
     ...park.cafes.map((c) => [c.id, c] as const),
+    // A zone means "somewhere in it": start from its centre.
+    ...park.zones.map((z) => {
+      const n = z.polygon.length;
+      return [z.id, { x: Math.round(z.polygon.reduce((s, p) => s + p[0], 0) / n), y: Math.round(z.polygon.reduce((s, p) => s + p[1], 0) / n) }] as const;
+    }),
   ]);
   const from = places.get(fromId);
   const to = places.get(toId);
@@ -175,10 +180,10 @@ export function exploreRoutes(d: BffDeps) {
     });
   });
 
-  // Static per deploy: cache hard in the client and the CDN.
+  // Static per deploy: short client cache so a new map reaches phones within minutes.
   r.get('/explore/map', (req, res) => {
     requireUser(req);
-    res.setHeader('cache-control', 'private, max-age=3600');
+    res.setHeader('cache-control', 'private, max-age=300');
     res.json({
       svg,
       zones: d.park.zones.map(({ id, name, color }) => ({ id, name, color })),

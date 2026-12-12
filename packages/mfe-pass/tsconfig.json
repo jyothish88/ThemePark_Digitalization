@@ -1,0 +1,5 @@
+{
+  "extends": "@parkpal/config/tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "jsx": "react-jsx", "lib": ["ES2023", "DOM"], "types": [], "module": "preserve", "moduleResolution": "bundler", "allowImportingTsExtensions": true },
+  "include": ["src"]
+}

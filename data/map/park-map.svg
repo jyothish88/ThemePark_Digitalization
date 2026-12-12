@@ -1,66 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="map-title">
-  <title id="map-title">Wonder Valley Adventure Park map</title>
-  <style>
-    .zone-label { font: 600 22px sans-serif; fill: #444441; opacity: .7 }
-    .ride circle { fill: #ffffff; stroke: #2C2C2A; stroke-width: 3 }
-    .cafe rect { fill: #FAEEDA; stroke: #854F0B; stroke-width: 3 }
-    .ride text, .cafe text { font: 13px sans-serif; fill: #2C2C2A }
-    .walkways line { stroke: #D3D1C7; stroke-width: 14; stroke-linecap: round }
-    .show-route { fill: none; stroke: #D4537E; stroke-width: 4; stroke-dasharray: 10 8 }
-    .show-spot { fill: #D4537E }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
   <rect width="1000" height="1000" fill="#F1EFE8"/>
   <ellipse id="lake" cx="500" cy="150" rx="110" ry="110" fill="#B5D4F4"/>
   <g id="zones">
-    <g id="adventure-ridge" class="zone"><polygon points="20,20 360,20 360,400 20,400" fill="#D85A30" fill-opacity="0.18" stroke="#D85A30" stroke-width="3" rx="12"/><text x="190" y="210" class="zone-label" text-anchor="middle">Adventure Ridge</text></g>
-    <g id="fantasy-kingdom" class="zone"><polygon points="640,20 980,20 980,400 640,400" fill="#7F77DD" fill-opacity="0.18" stroke="#7F77DD" stroke-width="3" rx="12"/><text x="810" y="210" class="zone-label" text-anchor="middle">Fantasy Kingdom</text></g>
-    <g id="kids-cove" class="zone"><polygon points="20,420 360,420 360,840 20,840" fill="#639922" fill-opacity="0.18" stroke="#639922" stroke-width="3" rx="12"/><text x="190" y="630" class="zone-label" text-anchor="middle">Kids Cove</text></g>
-    <g id="splash-lagoon" class="zone"><polygon points="640,420 980,420 980,840 640,840" fill="#378ADD" fill-opacity="0.18" stroke="#378ADD" stroke-width="3" rx="12"/><text x="810" y="630" class="zone-label" text-anchor="middle">Splash Lagoon</text></g>
-    <g id="food-plaza" class="zone"><polygon points="380,300 620,300 620,840 380,840" fill="#BA7517" fill-opacity="0.18" stroke="#BA7517" stroke-width="3" rx="12"/><text x="500" y="570" class="zone-label" text-anchor="middle">Food Plaza</text></g>
-    <g id="main-gate" class="zone"><polygon points="380,860 620,860 620,990 380,990" fill="#888780" fill-opacity="0.18" stroke="#888780" stroke-width="3" rx="12"/><text x="500" y="925" class="zone-label" text-anchor="middle">Main Gate</text></g>
+    <g id="adventure-ridge" class="zone"><polygon points="20,20 360,20 360,400 20,400" fill="#D85A30" fill-opacity="0.18" stroke="#D85A30" stroke-width="3" rx="12"/><text x="190" y="210" class="zone-label" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#444441" opacity="0.7">Adventure Ridge</text></g>
+    <g id="fantasy-kingdom" class="zone"><polygon points="640,20 980,20 980,400 640,400" fill="#7F77DD" fill-opacity="0.18" stroke="#7F77DD" stroke-width="3" rx="12"/><text x="810" y="210" class="zone-label" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#444441" opacity="0.7">Fantasy Kingdom</text></g>
+    <g id="kids-cove" class="zone"><polygon points="20,420 360,420 360,840 20,840" fill="#639922" fill-opacity="0.18" stroke="#639922" stroke-width="3" rx="12"/><text x="190" y="630" class="zone-label" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#444441" opacity="0.7">Kids Cove</text></g>
+    <g id="splash-lagoon" class="zone"><polygon points="640,420 980,420 980,840 640,840" fill="#378ADD" fill-opacity="0.18" stroke="#378ADD" stroke-width="3" rx="12"/><text x="810" y="630" class="zone-label" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#444441" opacity="0.7">Splash Lagoon</text></g>
+    <g id="food-plaza" class="zone"><polygon points="380,300 620,300 620,840 380,840" fill="#BA7517" fill-opacity="0.18" stroke="#BA7517" stroke-width="3" rx="12"/><text x="500" y="570" class="zone-label" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#444441" opacity="0.7">Food Plaza</text></g>
+    <g id="main-gate" class="zone"><polygon points="380,860 620,860 620,990 380,990" fill="#888780" fill-opacity="0.18" stroke="#888780" stroke-width="3" rx="12"/><text x="500" y="925" class="zone-label" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#444441" opacity="0.7">Main Gate</text></g>
   </g>
-  <g id="walkways" class="walkways"><line x1="500" y1="900" x2="500" y2="820"/><line x1="500" y1="820" x2="500" y2="560"/><line x1="500" y1="560" x2="500" y2="320"/><line x1="500" y1="320" x2="250" y2="230"/><line x1="500" y1="320" x2="780" y2="220"/><line x1="500" y1="560" x2="200" y2="630"/><line x1="500" y1="560" x2="800" y2="620"/><line x1="200" y1="630" x2="250" y2="230"/><line x1="800" y1="620" x2="780" y2="220"/><line x1="500" y1="820" x2="200" y2="630"/><line x1="500" y1="820" x2="800" y2="620"/></g>
+  <g id="walkways" class="walkways"><line x1="500" y1="900" x2="500" y2="820" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="820" x2="500" y2="560" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="560" x2="500" y2="320" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="320" x2="250" y2="230" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="320" x2="780" y2="220" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="560" x2="200" y2="630" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="560" x2="800" y2="620" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="200" y1="630" x2="250" y2="230" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="800" y1="620" x2="780" y2="220" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="820" x2="200" y2="630" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/><line x1="500" y1="820" x2="800" y2="620" stroke="#D3D1C7" stroke-width="14" stroke-linecap="round"/></g>
   <g id="shows">
-    <polyline id="grand-parade" class="show-route" points="500,860 500,560 500,320 330,210 670,210 500,320"/>
-    <circle id="pirate-stunt-show" class="show-spot" cx="840" cy="760" r="10"/>
-    <circle id="dragon-dance" class="show-spot" cx="800" cy="180" r="10"/>
-    <circle id="fireworks-finale" class="show-spot" cx="500" cy="150" r="10"/>
+    <polyline id="grand-parade" class="show-route" points="500,860 500,560 500,320 330,210 670,210 500,320" fill="none" stroke="#D4537E" stroke-width="4" stroke-dasharray="10 8"/>
+    <circle id="pirate-stunt-show" class="show-spot" cx="840" cy="760" r="10" fill="#D4537E"/>
+    <circle id="dragon-dance" class="show-spot" cx="800" cy="180" r="10" fill="#D4537E"/>
+    <circle id="fireworks-finale" class="show-spot" cx="500" cy="150" r="10" fill="#D4537E"/>
   </g>
   <g id="rides">
-    <g id="thunder-loop" class="ride" data-zone="adventure-ridge"><circle cx="120" cy="90" r="16"/><text x="120" y="124" text-anchor="middle">Thunder Loop</text></g>
-    <g id="sky-drop" class="ride" data-zone="adventure-ridge"><circle cx="290" cy="80" r="16"/><text x="290" y="114" text-anchor="middle">Sky Drop</text></g>
-    <g id="canyon-runner" class="ride" data-zone="adventure-ridge"><circle cx="80" cy="250" r="16"/><text x="80" y="284" text-anchor="middle">Canyon Runner</text></g>
-    <g id="temple-quest" class="ride" data-zone="adventure-ridge"><circle cx="220" cy="200" r="16"/><text x="220" y="234" text-anchor="middle">Temple Quest</text></g>
-    <g id="rapids-rush" class="ride" data-zone="adventure-ridge"><circle cx="300" cy="330" r="16"/><text x="300" y="364" text-anchor="middle">Rapids Rush</text></g>
-    <g id="vortex-spinner" class="ride" data-zone="adventure-ridge"><circle cx="140" cy="360" r="16"/><text x="140" y="394" text-anchor="middle">Vortex Spinner</text></g>
-    <g id="dragon-flight" class="ride" data-zone="fantasy-kingdom"><circle cx="720" cy="90" r="16"/><text x="720" y="124" text-anchor="middle">Dragon Flight</text></g>
-    <g id="enchanted-voyage" class="ride" data-zone="fantasy-kingdom"><circle cx="880" cy="100" r="16"/><text x="880" y="134" text-anchor="middle">Enchanted Voyage</text></g>
-    <g id="magic-teacups" class="ride" data-zone="fantasy-kingdom"><circle cx="700" cy="260" r="16"/><text x="700" y="294" text-anchor="middle">Magic Teacups</text></g>
-    <g id="wizard-tower" class="ride" data-zone="fantasy-kingdom"><circle cx="900" cy="240" r="16"/><text x="900" y="274" text-anchor="middle">Wizard Tower</text></g>
-    <g id="crystal-maze" class="ride" data-zone="fantasy-kingdom"><circle cx="800" cy="350" r="16"/><text x="800" y="384" text-anchor="middle">Crystal Maze</text></g>
-    <g id="mini-coaster" class="ride" data-zone="kids-cove"><circle cx="90" cy="480" r="16"/><text x="90" y="514" text-anchor="middle">Mini Coaster</text></g>
-    <g id="bumble-flyers" class="ride" data-zone="kids-cove"><circle cx="250" cy="470" r="16"/><text x="250" y="504" text-anchor="middle">Bumble Flyers</text></g>
-    <g id="pirate-ship-jr" class="ride" data-zone="kids-cove"><circle cx="120" cy="620" r="16"/><text x="120" y="654" text-anchor="middle">Pirate Ship Jr</text></g>
-    <g id="choo-choo-train" class="ride" data-zone="kids-cove"><circle cx="280" cy="600" r="16"/><text x="280" y="634" text-anchor="middle">Choo Choo Train</text></g>
-    <g id="bouncy-castle-climb" class="ride" data-zone="kids-cove"><circle cx="100" cy="780" r="16"/><text x="100" y="814" text-anchor="middle">Bouncy Castle Climb</text></g>
-    <g id="frog-hopper" class="ride" data-zone="kids-cove"><circle cx="270" cy="760" r="16"/><text x="270" y="794" text-anchor="middle">Frog Hopper</text></g>
-    <g id="tidal-wave" class="ride" data-zone="splash-lagoon"><circle cx="720" cy="480" r="16"/><text x="720" y="514" text-anchor="middle">Tidal Wave</text></g>
-    <g id="lazy-river" class="ride" data-zone="splash-lagoon"><circle cx="900" cy="500" r="16"/><text x="900" y="534" text-anchor="middle">Lazy River</text></g>
-    <g id="log-flume" class="ride" data-zone="splash-lagoon"><circle cx="700" cy="650" r="16"/><text x="700" y="684" text-anchor="middle">Log Flume</text></g>
-    <g id="splash-pad" class="ride" data-zone="splash-lagoon"><circle cx="880" cy="680" r="16"/><text x="880" y="714" text-anchor="middle">Splash Pad</text></g>
-    <g id="aqua-twister" class="ride" data-zone="splash-lagoon"><circle cx="800" cy="790" r="16"/><text x="800" y="824" text-anchor="middle">Aqua Twister</text></g>
-    <g id="grand-carousel" class="ride" data-zone="food-plaza"><circle cx="500" cy="560" r="16"/><text x="500" y="594" text-anchor="middle">Grand Carousel</text></g>
-    <g id="park-railroad" class="ride" data-zone="main-gate"><circle cx="450" cy="930" r="16"/><text x="450" y="964" text-anchor="middle">Park Railroad</text></g>
+    <g id="thunder-loop" class="ride"><circle cx="120" cy="90" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="120" y="124" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Thunder Loop</text></g>
+    <g id="sky-drop" class="ride"><circle cx="290" cy="80" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="290" y="114" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Sky Drop</text></g>
+    <g id="canyon-runner" class="ride"><circle cx="80" cy="250" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="80" y="284" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Canyon Runner</text></g>
+    <g id="temple-quest" class="ride"><circle cx="220" cy="200" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="220" y="234" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Temple Quest</text></g>
+    <g id="rapids-rush" class="ride"><circle cx="300" cy="330" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="300" y="364" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Rapids Rush</text></g>
+    <g id="vortex-spinner" class="ride"><circle cx="140" cy="360" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="140" y="394" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Vortex Spinner</text></g>
+    <g id="dragon-flight" class="ride"><circle cx="720" cy="90" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="720" y="124" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Dragon Flight</text></g>
+    <g id="enchanted-voyage" class="ride"><circle cx="880" cy="100" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="880" y="134" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Enchanted Voyage</text></g>
+    <g id="magic-teacups" class="ride"><circle cx="700" cy="260" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="700" y="294" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Magic Teacups</text></g>
+    <g id="wizard-tower" class="ride"><circle cx="900" cy="240" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="900" y="274" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Wizard Tower</text></g>
+    <g id="crystal-maze" class="ride"><circle cx="800" cy="350" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="800" y="384" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Crystal Maze</text></g>
+    <g id="mini-coaster" class="ride"><circle cx="90" cy="480" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="90" y="514" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Mini Coaster</text></g>
+    <g id="bumble-flyers" class="ride"><circle cx="250" cy="470" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="250" y="504" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Bumble Flyers</text></g>
+    <g id="pirate-ship-jr" class="ride"><circle cx="120" cy="620" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="120" y="654" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Pirate Ship Jr</text></g>
+    <g id="choo-choo-train" class="ride"><circle cx="280" cy="600" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="280" y="634" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Choo Choo Train</text></g>
+    <g id="bouncy-castle-climb" class="ride"><circle cx="100" cy="780" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="100" y="814" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Bouncy Castle Climb</text></g>
+    <g id="frog-hopper" class="ride"><circle cx="270" cy="760" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="270" y="794" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Frog Hopper</text></g>
+    <g id="tidal-wave" class="ride"><circle cx="720" cy="480" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="720" y="514" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Tidal Wave</text></g>
+    <g id="lazy-river" class="ride"><circle cx="900" cy="500" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="900" y="534" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Lazy River</text></g>
+    <g id="log-flume" class="ride"><circle cx="700" cy="650" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="700" y="684" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Log Flume</text></g>
+    <g id="splash-pad" class="ride"><circle cx="880" cy="680" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="880" y="714" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Splash Pad</text></g>
+    <g id="aqua-twister" class="ride"><circle cx="800" cy="790" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="800" y="824" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Aqua Twister</text></g>
+    <g id="grand-carousel" class="ride"><circle cx="500" cy="560" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="500" y="594" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Grand Carousel</text></g>
+    <g id="park-railroad" class="ride"><circle cx="450" cy="930" r="16" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="3"/><text x="450" y="964" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Park Railroad</text></g>
   </g>
   <g id="cafes">
-    <g id="canyon-grill" class="cafe" data-zone="adventure-ridge"><rect x="47" y="127" width="26" height="26" rx="6"/><text x="60" y="170" text-anchor="middle">Canyon Grill</text></g>
-    <g id="castle-bakery" class="cafe" data-zone="fantasy-kingdom"><rect x="947" y="317" width="26" height="26" rx="6"/><text x="960" y="360" text-anchor="middle">Castle Bakery</text></g>
-    <g id="dino-diner" class="cafe" data-zone="kids-cove"><rect x="307" y="677" width="26" height="26" rx="6"/><text x="320" y="720" text-anchor="middle">Dino Diner</text></g>
-    <g id="lagoon-shack" class="cafe" data-zone="splash-lagoon"><rect x="937" y="587" width="26" height="26" rx="6"/><text x="950" y="630" text-anchor="middle">Lagoon Shack</text></g>
-    <g id="plaza-food-hall" class="cafe" data-zone="food-plaza"><rect x="437" y="387" width="26" height="26" rx="6"/><text x="450" y="430" text-anchor="middle">Plaza Food Hall</text></g>
-    <g id="noodle-ninja" class="cafe" data-zone="food-plaza"><rect x="547" y="687" width="26" height="26" rx="6"/><text x="560" y="730" text-anchor="middle">Noodle Ninja</text></g>
-    <g id="pirate-pizza" class="cafe" data-zone="splash-lagoon"><rect x="667" y="547" width="26" height="26" rx="6"/><text x="680" y="590" text-anchor="middle">Pirate Pizza</text></g>
-    <g id="gate-cafe" class="cafe" data-zone="main-gate"><rect x="567" y="907" width="26" height="26" rx="6"/><text x="580" y="950" text-anchor="middle">Gate Cafe</text></g>
-    <g id="frosty-floats" class="cafe" data-zone="kids-cove"><rect x="187" y="527" width="26" height="26" rx="6"/><text x="200" y="570" text-anchor="middle">Frosty Floats</text></g>
+    <g id="canyon-grill" class="cafe"><rect x="47" y="127" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="60" y="170" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Canyon Grill</text></g>
+    <g id="castle-bakery" class="cafe"><rect x="947" y="317" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="960" y="360" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Castle Bakery</text></g>
+    <g id="dino-diner" class="cafe"><rect x="307" y="677" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="320" y="720" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Dino Diner</text></g>
+    <g id="lagoon-shack" class="cafe"><rect x="937" y="587" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="950" y="630" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Lagoon Shack</text></g>
+    <g id="plaza-food-hall" class="cafe"><rect x="437" y="387" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="450" y="430" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Plaza Food Hall</text></g>
+    <g id="noodle-ninja" class="cafe"><rect x="547" y="687" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="560" y="730" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Noodle Ninja</text></g>
+    <g id="pirate-pizza" class="cafe"><rect x="667" y="547" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="680" y="590" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Pirate Pizza</text></g>
+    <g id="gate-cafe" class="cafe"><rect x="567" y="907" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="580" y="950" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Gate Cafe</text></g>
+    <g id="frosty-floats" class="cafe"><rect x="187" y="527" width="26" height="26" rx="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="3"/><text x="200" y="570" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#2C2C2A">Frosty Floats</text></g>
   </g>
 </svg>

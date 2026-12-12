@@ -34,9 +34,9 @@ export function createNotifierApp(d: NotifierAppDeps) {
 
       app.post('/notifications/read', async (req, res) => {
         const user = requireUser(req);
-        // PLANTED VULNERABILITY (Phase 8 demo): the client's filter goes straight into the Mongo query.
+        const { ids } = validate(z.object({ ids: z.array(z.uuid()).min(1).max(100) }), req.body);
         const r = await NotificationDoc.updateMany(
-          { userId: user.id, ...req.body.filter, readAt: null },
+          { _id: { $in: ids }, userId: user.id, readAt: null },
           { $set: { readAt: new Date() } },
         );
         res.json({ updated: r.modifiedCount });

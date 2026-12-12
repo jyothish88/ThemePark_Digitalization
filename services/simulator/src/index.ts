@@ -6,6 +6,7 @@ import {
   createKafka,
   createLogger,
   loadEnv,
+  heartbeat,
   startService,
 } from '@parkpal/shared';
 import { z } from 'zod';
@@ -72,6 +73,7 @@ const timer = setInterval(() => {
     .finally(() => (running = false));
 }, env.SIM_TICK_MS);
 
+heartbeat();
 startService(createSimApp(deps), env.PORT, logger, async () => {
   clearInterval(timer);
   await producer.disconnect();

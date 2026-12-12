@@ -1,5 +1,5 @@
 import { NotificationMessage, RealtimeEvents, rooms, Topics, WaitUpdate } from '@parkpal/contracts';
-import { runConsumer, type Logger, type Redis } from '@parkpal/shared';
+import { gauge, runConsumer, type Logger, type Redis } from '@parkpal/shared';
 import { createAdapter } from '@socket.io/redis-adapter';
 import type { Server as HttpServer } from 'node:http';
 import type { Kafka } from 'kafkajs';
@@ -33,6 +33,9 @@ export interface RealtimeDeps {
  * The Redis adapter lets any BFF instance emit to sockets held by another.
  */
 export function attachRealtime(server: HttpServer, d: RealtimeDeps) {
+  gauge('parkpal.ws.connections', 'Open Socket.IO connections on this BFF', () => [
+    [io.engine.clientsCount, {}],
+  ]);
   const io = new Server(server, {
     path: '/rt',
     cors: { origin: d.corsOrigins },

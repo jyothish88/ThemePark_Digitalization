@@ -1,6 +1,13 @@
 import { Topics } from '@parkpal/contracts';
 import { connectMongo, createDb, disconnectMongo } from '@parkpal/db';
-import { createKafka, createLogger, createRedis, runConsumer, startService } from '@parkpal/shared';
+import {
+  createKafka,
+  createLogger,
+  createRedis,
+  runConsumer,
+  startService,
+  heartbeat,
+} from '@parkpal/shared';
 import mongoose from 'mongoose';
 import { createNotifierApp } from './app.js';
 import { readEnv } from './env.js';
@@ -42,6 +49,7 @@ const app = createNotifierApp({
     mongo: async () => mongoose.connection.db?.admin().ping(),
   },
 });
+heartbeat();
 startService(app, env.PORT, logger, async () => {
   await stopConsumer();
   await producer.disconnect();

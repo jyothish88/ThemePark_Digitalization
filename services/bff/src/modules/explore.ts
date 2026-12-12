@@ -36,7 +36,13 @@ export function walkRoute(park: ParkConfig, fromId: string, toId: string) {
     // A zone means "somewhere in it": start from its centre.
     ...park.zones.map((z) => {
       const n = z.polygon.length;
-      return [z.id, { x: Math.round(z.polygon.reduce((s, p) => s + p[0], 0) / n), y: Math.round(z.polygon.reduce((s, p) => s + p[1], 0) / n) }] as const;
+      return [
+        z.id,
+        {
+          x: Math.round(z.polygon.reduce((s, p) => s + p[0], 0) / n),
+          y: Math.round(z.polygon.reduce((s, p) => s + p[1], 0) / n),
+        },
+      ] as const;
     }),
   ]);
   const from = places.get(fromId);

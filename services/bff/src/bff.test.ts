@@ -1,4 +1,5 @@
 import { loadParkConfig } from '@parkpal/park-data';
+import { BffEnv, checkEnv } from './env.js';
 import { describe, expect, it } from 'vitest';
 import { heightSplit, walkRoute } from './modules/explore.js';
 import { buildOpenApi } from './openapi.js';
@@ -43,5 +44,16 @@ describe('openapi', () => {
     }
     expect(buildOpenApi('guest').paths['/passes']).toHaveProperty('post.parameters');
     expect(buildOpenApi('ops').paths).not.toHaveProperty('/auth/signup');
+  });
+});
+
+describe('RATE_LIMIT_SCALE guard', () => {
+  const base = { NODE_ENV: 'production', RATE_LIMIT_SCALE: 50 } as unknown as BffEnv;
+  it('refuses relaxed limits in production', () => {
+    expect(() => checkEnv(base)).toThrow(/production/);
+  });
+  it('allows them in development and 1 in production', () => {
+    expect(checkEnv({ ...base, NODE_ENV: 'development' }).RATE_LIMIT_SCALE).toBe(50);
+    expect(checkEnv({ ...base, RATE_LIMIT_SCALE: 1 }).RATE_LIMIT_SCALE).toBe(1);
   });
 });

@@ -28,7 +28,8 @@
     "cdc:register": "node --env-file=.env scripts/cdc-register.mjs",
     "e2e:cdc": "node --env-file=.env scripts/e2e-cdc.mjs",
     "web:dev": "turbo run web:dev",
-    "web:build": "turbo run web:build"
+    "web:build": "turbo run web:build",
+    "stack": "node scripts/run-stack.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

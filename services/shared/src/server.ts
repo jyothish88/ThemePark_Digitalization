@@ -1,4 +1,5 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { gauge } from './metrics.js';
 import type { Server } from 'node:http';
 import { trace } from '@opentelemetry/api';
 import { ErrorCodes, InternalHeaders, Role } from '@parkpal/contracts';
@@ -34,6 +35,29 @@ export interface ServiceOptions {
   /** Dependency checks for /readyz, e.g. { postgres: () => pool.query('select 1') }. */
   readiness: Record<string, () => Promise<unknown>>;
   routes: (app: Express) => void;
+}
+
+/** Each readiness check with a 2 s timeout (an ioredis call waits forever while Redis is down). */
+export async function runChecks(checks: Record<string, () => Promise<unknown>>) {
+  return Promise.all(
+    Object.entries(checks).map(async ([name, check]) => {
+      try {
+        await Promise.race([
+          check(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000)),
+        ]);
+        return [name, 'ok'] as const;
+      } catch (err) {
+        return [name, (err as Error).message] as const;
+      }
+    }),
+  );
+}
+
+function dependencyGauge(checks: Record<string, () => Promise<unknown>>) {
+  gauge('parkpal.dependency.up', '1 when the dependency answers its readiness check', async () =>
+    (await runChecks(checks)).map(([dependency, r]) => [r === 'ok' ? 1 : 0, { dependency }]),
+  );
 }
 
 const currentTraceId = () => trace.getActiveSpan()?.spanContext().traceId;
@@ -80,20 +104,10 @@ export function createService(o: ServiceOptions): Express {
   );
 
   app.get('/healthz', (_req, res) => void res.json({ status: 'ok', service: o.name }));
+  // The same checks feed parkpal.dependency.up, so a dead Redis or Postgres alerts even with no traffic.
+  dependencyGauge(o.readiness);
   app.get('/readyz', async (_req, res) => {
-    const results = await Promise.all(
-      Object.entries(o.readiness).map(async ([name, check]) => {
-        try {
-          await Promise.race([
-            check(),
-            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000)),
-          ]);
-          return [name, 'ok'] as const;
-        } catch (err) {
-          return [name, (err as Error).message] as const;
-        }
-      }),
-    );
+    const results = await runChecks(o.readiness);
     const ok = results.every(([, s]) => s === 'ok');
     res
       .status(ok ? 200 : 503)

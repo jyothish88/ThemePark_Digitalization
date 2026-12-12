@@ -1,0 +1,19 @@
+# Contact point and routing for every ParkPal alert. ALERT_WEBHOOK_URL comes from .env (docker-compose passes it in);
+# with no value it points at `node scripts/alert-sink.mjs` on the host, which prints each delivery.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: parkpal-webhook
+    receivers:
+      - uid: parkpal-webhook
+        type: webhook
+        settings:
+          url: $ALERT_WEBHOOK_URL
+          httpMethod: POST
+policies:
+  - orgId: 1
+    receiver: parkpal-webhook
+    group_by: ['alertname', 'service_name']
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 1h

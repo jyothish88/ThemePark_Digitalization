@@ -1,10 +1,6 @@
-import { metrics, type Counter } from '@opentelemetry/api';
+import { count } from '@parkpal/shared';
 
-let counter: Counter | undefined;
-/** bff_cache_requests_total{cache,result}: HIT/MISS of the per-user response cache (guide C4). Created lazily so a provider registered later is used. */
+/** HIT/MISS of the per-user response cache (guide C4), on the same series as the service caches. */
 export function countCache(cache: string, result: 'HIT' | 'MISS') {
-  counter ??= metrics
-    .getMeter('parkpal-bff')
-    .createCounter('bff_cache_requests_total', { description: 'BFF response cache lookups' });
-  counter.add(1, { cache, result });
+  count('parkpal.cache.requests', { cache, result });
 }

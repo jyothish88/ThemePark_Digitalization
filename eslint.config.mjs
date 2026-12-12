@@ -4,7 +4,17 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/.turbo/**', '**/.expo/**', '**/coverage/**', '**/dist-web/**', '**/test-results/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.turbo/**',
+      '**/.expo/**',
+      '**/coverage/**',
+      '**/dist-web/**',
+      '**/test-results/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,
@@ -22,9 +32,21 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['@parkpal/mfe-*'], message: 'MFEs must not import other MFEs. Use deep links or the shell event bus.' }] },
+        {
+          patterns: [
+            {
+              group: ['@parkpal/mfe-*'],
+              message: 'MFEs must not import other MFEs. Use deep links or the shell event bus.',
+            },
+          ],
+        },
       ],
     },
   },
   { files: ['scripts/**/*.mjs'], rules: { 'no-console': 'off' } },
+  // k6 runtime globals
+  {
+    files: ['infra/k6/**/*.js'],
+    languageOptions: { globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly' } },
+  },
 );

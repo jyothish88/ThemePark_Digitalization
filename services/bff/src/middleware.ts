@@ -7,6 +7,10 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { RateLimiterRedis } from 'rate-limiter-flexible';
 import { countCache } from './metrics.js';
 
+let scale = 1;
+/** Set once at start-up from RATE_LIMIT_SCALE (load tests only; checkEnv keeps it 1 in production). */
+export const setRateLimitScale = (n: number) => void (scale = n);
+
 /** Redis-backed limiter (guide C6). Answers 429 with Retry-After. */
 export function rateLimit(
   redis: Redis,
@@ -18,8 +22,10 @@ export function rateLimit(
   const limiter = new RateLimiterRedis({
     storeClient: redis,
     keyPrefix: `rl:${name}`,
-    points,
+    points: points * scale,
     duration: durationS,
+    // Fail fast while Redis is down instead of queueing forever (login used to hang).
+    rejectIfRedisNotReady: true,
   });
   return async (req, res, next) => {
     try {

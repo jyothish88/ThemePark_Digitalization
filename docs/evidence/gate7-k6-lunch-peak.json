@@ -1,0 +1,169 @@
+{
+    "metrics": {
+        "http_req_failed": {
+            "passes": 150,
+            "fails": 20637,
+            "thresholds": {
+                "rate<0.02": false
+            },
+            "value": 0.007216048491845865
+        },
+        "http_req_receiving": {
+            "med": 0,
+            "max": 14.8845,
+            "p(90)": 0.5210400000000002,
+            "p(95)": 0.5395,
+            "avg": 0.0840009525184012,
+            "min": 0
+        },
+        "http_req_duration": {
+            "p(90)": 17.231020000000004,
+            "p(95)": 21.496870000000012,
+            "avg": 8.405675883965953,
+            "min": 0.775,
+            "med": 4.475,
+            "max": 104.05
+        },
+        "vus_max": {
+            "value": 150,
+            "min": 150,
+            "max": 150
+        },
+        "data_sent": {
+            "rate": 31623.67761044317,
+            "count": 8562743
+        },
+        "data_received": {
+            "count": 40964506,
+            "rate": 151288.94224842027
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "iterations": {
+            "count": 6779,
+            "rate": 25.03600896595802
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 8.442773620196748,
+            "min": 0.775,
+            "med": 4.497,
+            "max": 104.05,
+            "p(90)": 17.259800000000002,
+            "p(95)": 21.53024
+        },
+        "vus": {
+            "value": 3,
+            "min": 1,
+            "max": 70
+        },
+        "iteration_duration": {
+            "avg": 2025.5521795250036,
+            "min": 1017.1276,
+            "med": 2018.2868,
+            "max": 3118.3502,
+            "p(90)": 2827.12902,
+            "p(95)": 2929.65355
+        },
+        "http_req_duration{name:dining/menu}": {
+            "avg": 3.2403453606726664,
+            "min": 0.8026,
+            "med": 2.741,
+            "max": 36.5141,
+            "p(90)": 4.64966,
+            "p(95)": 5.6475599999999995,
+            "thresholds": {
+                "p(95)<300": false
+            }
+        },
+        "http_req_connecting": {
+            "avg": 0.009304589406840815,
+            "min": 0,
+            "med": 0,
+            "max": 2.5318,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_sending": {
+            "max": 3.7665,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.009375705970077456,
+            "min": 0,
+            "med": 0
+        },
+        "http_req_waiting": {
+            "p(95)": 21.365590000000005,
+            "avg": 8.312299225477489,
+            "min": 0.775,
+            "med": 4.3747,
+            "max": 104.05,
+            "p(90)": 17.135460000000002
+        },
+        "http_reqs": {
+            "count": 20787,
+            "rate": 76.76995403088499
+        },
+        "http_req_blocked": {
+            "avg": 0.012432794535045944,
+            "min": 0,
+            "med": 0,
+            "max": 11.9186,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "checks": {
+            "passes": 6929,
+            "fails": 150,
+            "thresholds": {
+                "rate>0.95": false
+            },
+            "value": 0.9788105664641898
+        },
+        "http_req_duration{name:dining/orders}": {
+            "max": 104.05,
+            "p(90)": 21.848919999999996,
+            "p(95)": 25.485760000000003,
+            "avg": 15.546065452131579,
+            "min": 8.9522,
+            "med": 14.0816,
+            "thresholds": {
+                "p(95)<800": false
+            }
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "ticket linked": {
+                "name": "ticket linked",
+                "path": "::ticket linked",
+                "id": "61cba7c810bcc067b2c01453d3cdb9d8",
+                "passes": 0,
+                "fails": 150
+            },
+            "login 200": {
+                "path": "::login 200",
+                "id": "48b06dc5cde7f6ebb606ad7da726a2a5",
+                "passes": 150,
+                "fails": 0,
+                "name": "login 200"
+            },
+            "order placed": {
+                "name": "order placed",
+                "path": "::order placed",
+                "id": "75dab9bedc17d036da55ed69e40c4021",
+                "passes": 6779,
+                "fails": 0
+            }
+        }
+    }
+}

@@ -12,7 +12,9 @@ datasources:
     jsonData:
       derivedFields:
         - name: traceId
-          matcherRegex: '"traceId":"(\w+)"'
+          # OTLP logs carry trace_id as structured metadata, not in the message text.
+          matcherType: label
+          matcherRegex: trace_id
           datasourceUid: tempo
           url: '$${__value.raw}'
   - name: Tempo
@@ -20,4 +22,9 @@ datasources:
     type: tempo
     url: http://tempo:3200
     jsonData:
-      tracesToLogsV2: { datasourceUid: loki, filterByTraceID: true }
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: '-5m'
+        spanEndTimeShift: '5m'
+        customQuery: true
+        query: '{service_name=~".+"} | trace_id="$${__trace.traceId}"'

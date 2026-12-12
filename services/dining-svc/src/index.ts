@@ -3,6 +3,7 @@ import { createLogger, createRedis, startService } from '@parkpal/shared';
 import mongoose from 'mongoose';
 import { createDiningApp } from './app.js';
 import { readEnv } from './env.js';
+import { registerDiningMetrics } from './metrics.js';
 
 const env = readEnv();
 const logger = createLogger(env.SERVICE_NAME, env.LOG_LEVEL);
@@ -25,6 +26,7 @@ const app = createDiningApp({
     mongo: async () => mongoose.connection.db?.admin().ping(),
   },
 });
+registerDiningMetrics(db, () => new Date());
 startService(app, env.PORT, logger, async () => {
   await Promise.all([pool.end(), redis.quit(), disconnectMongo()]);
 });

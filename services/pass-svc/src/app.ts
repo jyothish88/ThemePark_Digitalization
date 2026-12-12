@@ -1,7 +1,14 @@
 import { BookPassRequest, ErrorCodes, Id, type Pass, type Slot } from '@parkpal/contracts';
 import { schema } from '@parkpal/db';
 import { parkTimeToUtc, parkToday, addDays } from '@parkpal/park-data';
-import { AppError, createService, requireUser, validate, type Logger } from '@parkpal/shared';
+import {
+  AppError,
+  count,
+  createService,
+  requireUser,
+  validate,
+  type Logger,
+} from '@parkpal/shared';
 import { and, asc, desc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { bookPass, cancelPass, type BookingDeps } from './booking.js';
@@ -71,7 +78,9 @@ export function createPassApp(d: PassAppDeps) {
       app.post('/passes', async (req, res) => {
         const user = requireUser(req, 'guest');
         const body = validate(BookPassRequest, req.body);
-        res.status(201).json(await bookPass(d, user.id, body.slotId, body.partySize));
+        const pass = await bookPass(d, user.id, body.slotId, body.partySize);
+        count('parkpal.bookings', { ride: pass.rideId });
+        res.status(201).json(pass);
       });
 
       app.delete('/passes/:id', async (req, res) => {

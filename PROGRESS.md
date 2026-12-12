@@ -157,7 +157,7 @@ See Phase 3.
 - Auth: argon2 passwords, 15-min HS256 access JWTs, opaque one-use refresh tokens in Redis (rotation via GETDEL, logout revokes), constant-time-ish login (dummy hash for unknown emails), guests refused by the ops console, staff signup disabled.
 - Aggregators: `/explore/home` fans out to ride-svc, pass-svc, Postgres (family) and Open-Meteo (10-min Redis cache) in parallel; a failing non-critical source gives `degraded: true`, not a 500. `/ops/kpis` likewise.
 - Explore extras: family-height `canRide/cannotRide`, filters and sorts, ride descriptions, the custom SVG map, walking routes (Dijkstra on the park's walkway graph).
-- Caching: `/explore/home` 15 s per user with `X-Cache` and the `bff_cache_requests_total{cache,result}` metric; bookings, cancels and family edits drop the user's entry.
+- Caching: `/explore/home` 15 s per user with `X-Cache` and the `bff_cache_requests_total{cache,result}` metric (renamed `parkpal_cache_requests_total` in Phase 7); bookings, cancels and family edits drop the user's entry.
 - Idempotency: `Idempotency-Key` on `POST /passes` and `POST /dining/orders` backed by `idempotency_keys` (same key + body → stored response with `Idempotent-Replay: true`; different body → 409; 5xx not stored); hourly purge of day-old keys.
 - Payments ([ADR 006](docs/adr/006-payments-in-bff.md)): Stripe PaymentIntent (amount from dining-svc, Stripe idempotency key per order) and a signature-verified webhook recording the result via dining-svc. Off unless `STRIPE_SECRET_KEY` is set.
 - Realtime: Socket.IO at `/rt` with the Redis adapter, JWT handshake, user room on connect, staff join `ops`, `subscribe` to `ride:{id}` or `order:{id}` (ownership checked). Kafka → sockets: `waits.updated`, `notifications.out`, ride and order CDC.
@@ -316,3 +316,29 @@ Phase 6. Before that: run the app on a real phone with Expo Go (`pnpm --filter @
 
 ### Next
 Phase 7: observability and load (OTel in all services, Grafana dashboards and alerts, k6 opening-rush and lunch-peak).
+
+## Phase 7: Observability and load (2026-12-13)
+
+### Done
+- OTel in all 7 services: traces, metrics and logs over OTLP, with `service.name`, `service.version` (git short SHA) and `deployment.environment`. The ESM loader hook is registered, so express, pino, ioredis and kafkajs are instrumented.
+- Custom metrics: service heartbeat, dependency up (Postgres, Mongo, Redis), Debezium connector up, Kafka consumer lag, messages and DLQ, cache hits and misses, bookings, orders, orders by status, ride waits, rides by status, pass places left, open sockets.
+- Five Grafana dashboards and seven alert rules, all generated from scripts and provisioned. The contact point is a webhook from `ALERT_WEBHOOK_URL`; by default `scripts/alert-sink.mjs` on the host prints deliveries.
+- Grafana links Tempo traces to Loki logs and back via `trace_id`.
+- k6: `infra/k6/opening-rush.js` and `lunch-peak.js`, with `scripts/load-seed.mjs` for load tickets and pass windows (`--clean` removes them).
+- `pnpm stack` runs all built services with OTel; logs go to `.logs/`.
+- `RATE_LIMIT_SCALE` relaxes rate limits for one-IP load tests. The BFF refuses to start with it in production (tested).
+- The rate limiter fails fast when Redis is down (the login hang noted in Phase 6).
+
+### Gate 7 results
+- Service-down alert: **passed**. ride-svc stopped → Alerting at 76 s, webhook at 85 s. Details in `docs/evidence/gate7-observability.md`.
+- Trace → logs: **passed** through the Tempo and Loki APIs. Not yet clicked through in the Grafana UI.
+- k6: **passed**. opening-rush (200 users, 25,215 requests, 0 failed, home p95 10.6 ms) and lunch-peak (150 users, 20,787 requests, menu p95 5.6 ms, order p95 25 ms). Dashboard metrics: ~126 req/s, home cache 63–69% and menu 99.9% hits, lag 0, 608 bookings. Grafana screenshots still to take.
+- `pnpm lint` clean, `pnpm typecheck` (19 tasks), `pnpm test` (28 tasks).
+
+### Deviations
+- Metrics are pushed through the collector, so "service down" means "no heartbeat for 45 s" instead of Prometheus `up`.
+- Grafana's alert group interval is 10 s (it must be a multiple of the scheduler's 10 s).
+- The BFF cache metric was renamed to `parkpal_cache_requests_total` so the menu cache shares it.
+
+### Next
+Grafana screenshots, then Phase 8.

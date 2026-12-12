@@ -1,17 +1,20 @@
 import { createDb } from '@parkpal/db';
 import { loadParkConfig } from '@parkpal/park-data';
-import { createKafka, createLogger, createRedis, startService } from '@parkpal/shared';
+import { createKafka, createLogger, createRedis, heartbeat, startService } from '@parkpal/shared';
 import Stripe from 'stripe';
 import { createBffApp } from './app.js';
 import { createAuth } from './auth.js';
 import { createServiceClient } from './clients.js';
 import { readEnv } from './env.js';
-import { purgeIdempotencyKeys } from './middleware.js';
+import { purgeIdempotencyKeys, setRateLimitScale } from './middleware.js';
 import { attachRealtime } from './realtime.js';
 import { openMeteo } from './weather.js';
 
 const env = readEnv();
+setRateLimitScale(env.RATE_LIMIT_SCALE);
 const logger = createLogger(env.SERVICE_NAME, env.LOG_LEVEL);
+if (env.RATE_LIMIT_SCALE !== 1)
+  logger.warn({ scale: env.RATE_LIMIT_SCALE }, 'rate limits relaxed for load testing');
 const { db, pool } = createDb(env.DATABASE_URL);
 const redis = createRedis(env.REDIS_URL);
 const auth = createAuth(env.JWT_ACCESS_SECRET, redis);
@@ -53,6 +56,7 @@ const purge = setInterval(
   3_600_000,
 );
 
+heartbeat();
 const server = startService(app, env.PORT, logger, async () => {
   clearInterval(purge);
   await rt.stopConsumer?.();

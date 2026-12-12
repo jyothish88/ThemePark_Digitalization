@@ -111,14 +111,12 @@ beforeAll(async () => {
   await db
     .insert(schema.tickets)
     .values({ code: 'WV-TEST-1', wristbandId: 'WB-TEST-1', parkDate: DAY, partySize: 4 });
-  await db
-    .insert(schema.users)
-    .values({
-      email: 'ops@test.park',
-      displayName: 'Ops',
-      passwordHash: await argon2.hash('staff-password-1'),
-      role: 'staff',
-    });
+  await db.insert(schema.users).values({
+    email: 'ops@test.park',
+    displayName: 'Ops',
+    passwordHash: await argon2.hash('staff-password-1'),
+    role: 'staff',
+  });
   const s = await request(guestApp)
     .post('/api/v1/auth/signup')
     .send({ email: 'Priya@Test.park', password: 'guest-password-1', displayName: 'Priya' });
@@ -511,14 +509,12 @@ describe('dining', () => {
 
   it('records Stripe webhooks only with a valid signature', async () => {
     const [order] = await db.select().from(schema.orders).where(eq(schema.orders.id, orderId));
-    await db
-      .insert(schema.payments)
-      .values({
-        orderId,
-        provider: 'stripe',
-        providerRef: 'pi_test_1',
-        amountCents: order!.totalCents,
-      });
+    await db.insert(schema.payments).values({
+      orderId,
+      provider: 'stripe',
+      providerRef: 'pi_test_1',
+      amountCents: order!.totalCents,
+    });
     const payload = JSON.stringify({
       id: 'evt_1',
       object: 'event',

@@ -7,7 +7,7 @@ import {
   type PlaceOrderRequest,
 } from '@parkpal/contracts';
 import { MenuDoc, schema, type Db } from '@parkpal/db';
-import { AppError, type Redis } from '@parkpal/shared';
+import { AppError, count, type Redis } from '@parkpal/shared';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 
 export interface OrderDeps {
@@ -38,6 +38,7 @@ const MENU_TTL_S = 600;
 export async function getMenu(redis: Redis, cafeId: string): Promise<Menu | null> {
   const key = `menu:${cafeId}`;
   const hit = await redis.get(key);
+  count('parkpal.cache.requests', { cache: 'menu', result: hit ? 'HIT' : 'MISS' });
   if (hit) return JSON.parse(hit) as Menu;
   const doc = await MenuDoc.findOne({ cafeId }, { _id: 0, cafeId: 1, categories: 1 }).lean<Menu>();
   if (doc) await redis.set(key, JSON.stringify(doc), 'EX', MENU_TTL_S);
@@ -134,17 +135,15 @@ export async function placeOrder(
   const qrToken = `${id}.${createHmac('sha256', d.qrSecret).update(`order:${id}`).digest('base64url').slice(0, 22)}`;
   try {
     await d.db.transaction(async (tx) => {
-      await tx
-        .insert(schema.orders)
-        .values({
-          id,
-          userId,
-          cafeId: cafe.id,
-          pickupAt: req.pickupAt ? new Date(req.pickupAt) : null,
-          totalCents,
-          idempotencyKey,
-          qrToken,
-        });
+      await tx.insert(schema.orders).values({
+        id,
+        userId,
+        cafeId: cafe.id,
+        pickupAt: req.pickupAt ? new Date(req.pickupAt) : null,
+        totalCents,
+        idempotencyKey,
+        qrToken,
+      });
       await tx.insert(schema.orderItems).values(lines.map((l) => ({ ...l, orderId: id })));
     });
   } catch (err) {

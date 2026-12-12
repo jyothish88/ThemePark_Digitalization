@@ -6,7 +6,14 @@ import {
   PlaceOrderRequest,
 } from '@parkpal/contracts';
 import { schema } from '@parkpal/db';
-import { AppError, createService, requireUser, validate, type Logger } from '@parkpal/shared';
+import {
+  AppError,
+  count,
+  createService,
+  requireUser,
+  validate,
+  type Logger,
+} from '@parkpal/shared';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
@@ -97,6 +104,7 @@ export function createDiningApp(d: DiningAppDeps) {
           key,
           validate(PlaceOrderRequest, req.body),
         );
+        if (created) count('parkpal.orders', { cafe: order.cafeId });
         res.status(created ? 201 : 200).json(order);
       });
 

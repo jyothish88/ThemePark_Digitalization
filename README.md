@@ -65,7 +65,7 @@ None yet.
 | # | Requirement | Evidence |
 |---|---|---|
 | 7 | Code review and security scans | `.coderabbit.yaml`, `.github/workflows/security.yml` |
-| 8 | Observability | `infra/otel`, `infra/grafana`, `services/shared/src/otel.ts` |
+| 8 | Observability + alerting | `services/shared/src/otel.ts` (traces, metrics, logs over OTLP), `services/shared/src/metrics.ts` + `services/*/src/metrics.ts` (custom metrics), 5 dashboards `infra/grafana/dashboards` (`scripts/gen-dashboards.mjs`), 7 alert rules + webhook `infra/grafana/provisioning/alerting` (`scripts/gen-alerts.mjs`), load tests `infra/k6`, proof: `docs/evidence/gate7-observability.md` |
 | 5 | Polyglot persistence | `packages/db/src/schema.ts`, `packages/db/migrations/`, `packages/db/src/mongo.ts` |
 | 6 | CDC publication | `packages/db/migrations/0001_cdc_publication.sql` |
 | Custom data and map | | `data/park.config.json`, `data/map/park-map.svg` |

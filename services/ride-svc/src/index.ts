@@ -4,6 +4,7 @@ import { createKafka, createLogger, createRedis, runConsumer, startService } fro
 import mongoose from 'mongoose';
 import { createRideApp } from './app.js';
 import { readEnv } from './env.js';
+import { registerRideMetrics } from './metrics.js';
 import { handleFootfall, handleRideChange, throughputCache } from './handlers.js';
 
 const env = readEnv();
@@ -41,6 +42,7 @@ const app = createRideApp({
     mongo: async () => mongoose.connection.db?.admin().ping(),
   },
 });
+registerRideMetrics(db, redis, process.env.KAFKA_CONNECT_URL ?? 'http://localhost:8083');
 startService(app, env.PORT, logger, async () => {
   await stopConsumer();
   await producer.disconnect();

@@ -4,6 +4,7 @@ import { loadParkConfig } from '@parkpal/park-data';
 import { createKafka, createLogger, createRedis, runConsumer, startService } from '@parkpal/shared';
 import { createPassApp } from './app.js';
 import { readEnv } from './env.js';
+import { registerPassMetrics } from './metrics.js';
 import { handleRidePaused } from './handlers.js';
 import { startScheduler } from './scheduler.js';
 
@@ -13,6 +14,7 @@ const config = loadParkConfig();
 const { db, pool } = createDb(env.DATABASE_URL);
 const redis = createRedis(env.REDIS_URL);
 const now = () => new Date();
+registerPassMetrics(db, redis, now);
 
 const kafka = createKafka(env.SERVICE_NAME, env.KAFKA_BROKERS);
 const stopConsumer = await runConsumer({

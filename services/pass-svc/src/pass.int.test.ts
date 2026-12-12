@@ -66,17 +66,15 @@ async function makeGuests(n: number, prefix: string, partySize = 4) {
       })),
     )
     .returning({ id: schema.users.id });
-  await db
-    .insert(schema.tickets)
-    .values(
-      users.map((u, i) => ({
-        userId: u.id,
-        code: `${prefix}-${i}`,
-        wristbandId: `wb-${prefix}-${i}`,
-        parkDate: DAY,
-        partySize,
-      })),
-    );
+  await db.insert(schema.tickets).values(
+    users.map((u, i) => ({
+      userId: u.id,
+      code: `${prefix}-${i}`,
+      wristbandId: `wb-${prefix}-${i}`,
+      parkDate: DAY,
+      partySize,
+    })),
+  );
   return users.map((u) => u.id);
 }
 async function slotsFor(rideId: string) {

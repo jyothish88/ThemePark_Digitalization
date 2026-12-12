@@ -10,6 +10,8 @@ const csv = z.string().transform((s) =>
 
 export const BffEnv = BaseEnv.extend({
   BFF_MODE: z.enum(['guest', 'ops']).default('guest'),
+  /** Multiplies every rate limit, for load tests from one IP (k6). Must stay 1 in production. */
+  RATE_LIMIT_SCALE: z.coerce.number().int().min(1).max(10_000).default(1),
   DATABASE_URL: z.string().startsWith('postgresql://'),
   REDIS_URL: z.string().startsWith('redis://'),
   KAFKA_BROKERS: csv,
@@ -47,16 +49,25 @@ export const BffEnv = BaseEnv.extend({
 });
 export type BffEnv = z.infer<typeof BffEnv>;
 
+/** Refuse relaxed rate limits outside dev/test, so a load-test setting can't leak into production. */
+export function checkEnv(env: BffEnv) {
+  if (env.NODE_ENV === 'production' && env.RATE_LIMIT_SCALE !== 1)
+    throw new Error('RATE_LIMIT_SCALE must be 1 in production');
+  return env;
+}
+
 export function readEnv() {
   const mode = process.argv.includes('--mode=ops') ? 'ops' : (process.env.BFF_MODE ?? 'guest');
   const port =
     mode === 'ops'
       ? (process.env.OPS_BFF_PORT ?? '4001')
       : (process.env.BFF_PORT ?? process.env.PORT ?? '4000');
-  return loadEnv(BffEnv, {
-    ...process.env,
-    BFF_MODE: mode,
-    SERVICE_NAME: `bff-${mode}`,
-    PORT: port,
-  });
+  return checkEnv(
+    loadEnv(BffEnv, {
+      ...process.env,
+      BFF_MODE: mode,
+      SERVICE_NAME: `bff-${mode}`,
+      PORT: port,
+    }),
+  );
 }

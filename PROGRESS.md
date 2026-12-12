@@ -5,7 +5,7 @@ Source of truth: `ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md` · Prompt: `AGENT_BU
 ## Phase checklist
 - [x] Phase 0 Foundation (CI-on-PR check pending a GitHub repo)
 - [x] Phase 1 Data and custom world
-- [ ] Phase 2 Domain services
+- [x] Phase 2 Domain services
 - [ ] Phase 3 BFF
 - [ ] Phase 4 Streaming and CDC
 - [ ] Phase 5 Front end
@@ -103,4 +103,46 @@ See Phase 1.
 - Pass slots are seeded for today's park date only. Phase 2's scheduler will create the next day's slots.
 
 ### Next
-Phase 2, first task: `ride-svc` (rides API, footfall consumer, wait calculation).
+See Phase 2.
+
+---
+
+## Phase 2: Domain services (2026-12-12)
+
+### Done
+- `services/shared`: `createService` (helmet, request ids, `/healthz`, `/readyz` with per-dependency checks, internal-token auth with constant-time compare, user context from BFF headers, JSON errors, malformed-JSON handling), `startService` (graceful shutdown), `validate`, `requireUser`, `runConsumer` (dedupe on topic/partition/offset marked only after success, retries, DLQ).
+- `packages/contracts`: internal headers, Debezium envelope schemas (full before/after), `waits.updated` topic.
+- `packages/db`: `push_tokens` table (migration 0002), shared `ensureSlots`, `seedWorld`, test-database helpers.
+- **ride-svc** (4101): rides list/detail (live wait from Redis, today vs 30-day typical trend from Mongo), staff status change; consumers: `footfall.raw` → wait → Redis + Mongo + `waits.updated`; `pg.public.rides` → status history + wait invalidation.
+- **pass-svc** (4102): slots with live remaining seats, my passes, book (Redis Lua reserve → per-ticket advisory lock → limits → insert → guarded slot update → compensation on failure), cancel, QR token, ops capacity/call-batch/slot summary; scheduler (call 10 min ahead, expire, ensure today and tomorrow's slots, Redis lock); consumer: ride pause → move affected passes to the next free window.
+- **dining-svc** (4103): cafés with live load and ready estimate, cached menus, orders (server-side pricing, line merging, opening hours, pickup-time checks, idempotency key with replay), state machine with compare-and-set, pickup-window balancing, kitchen board, guest-only-own access.
+- **notifier-svc** (4104): CDC consumers for rides/reservations/orders → park-time messages → idempotent store (deterministic ids) → `notifications.out` → Expo push (best effort); notification list, mark read, push-token registration (Expo tokens only).
+- `gen-env` now appends missing keys to an existing `.env`.
+
+### Gate 2 results
+| Check | Result | Command |
+|---|---|---|
+| **200 parallel bookings on a 50-seat slot** | PASS: 50 × 201, 150 × 409 `SLOT_FULL`, Postgres `booked`=50, 50 reservation rows, Redis counter 0 | `pass.int.test.ts` |
+| Pass limit holds under racing requests | PASS: 6 parallel bookings by one ticket → exactly 3 succeed | `pass.int.test.ts` |
+| Rejected bookings don't leak seats; cancel restores them | PASS | `pass.int.test.ts` |
+| State machine rejects illegal transitions | PASS: `PLACED→PICKED_UP` → 409, unknown status → 400, racing kitchen updates → one 200 + one 409 | `dining.int.test.ts` |
+| Notifications are not duplicated on redelivery | PASS | `notifier.int.test.ts` |
+| Lint / build / typecheck | PASS (8 packages) | `pnpm lint && pnpm build && pnpm typecheck` |
+| Unit tests | PASS: 37 | `pnpm test` |
+| Integration tests | PASS: 35 (ride 7, pass 10, dining 12, notifier 6) | `pnpm test:int` |
+| Smoke: all 4 services start on the dev stack, `/readyz` ready, real data served, no-token calls rejected | PASS | started with `node dist/index.js`, probed with curl |
+| Live Kafka: footfall event → ride-svc → wait 30 min (= ceil(350 / (700/60))) → `waits.updated` | PASS | `rpk topic produce footfall.raw` |
+
+### Deviations
+- Integration tests run on the Compose infrastructure with per-suite databases, not Testcontainers ([ADR 005](docs/adr/005-integration-tests-on-compose.md)).
+- Stripe intent/webhook moves to the BFF in Phase 3 ([ADR 006](docs/adr/006-payments-in-bff.md)).
+- Debezium envelopes are consumed whole rather than unwrapped (consumers need `before` to detect status changes). Phase 4's connector config must **not** use the `ExtractNewRecordState` SMT.
+- `pnpm test:int` added; it needs `pnpm infra:up`.
+
+### Notes
+- Kafka topics were created by hand for the smoke test (`rpk topic create`, 3 partitions). Phase 4 adds the topic script.
+- Debezium isn't registered yet, so status-change history and notifications fire only in tests. Phase 4 wires CDC end to end.
+- `ENFORCE_OPENING_HOURS=false` lets you order outside café hours for evening demos.
+
+### Next
+Phase 3, first task: BFF skeleton (auth module, middleware chain, service clients).

@@ -31,3 +31,12 @@ export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
 
 export const Role = z.enum(['guest', 'staff', 'kitchen', 'admin']);
 export type Role = z.infer<typeof Role>;
+
+/** Headers between the BFF and internal services. Services trust user headers only with a valid internal token. */
+export const InternalHeaders = {
+  TOKEN: 'x-internal-token',
+  USER_ID: 'x-user-id',
+  USER_ROLE: 'x-user-role',
+  REQUEST_ID: 'x-request-id',
+  IDEMPOTENCY_KEY: 'idempotency-key',
+} as const;

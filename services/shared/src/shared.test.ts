@@ -33,22 +33,27 @@ describe('toApiError', () => {
 });
 
 describe('processMessage', () => {
-  const base = { retries: 2, backoffMs: 1, sleep: async () => {}, sendToDlq: vi.fn(async () => {}) };
+  const base = { retries: 2, backoffMs: 1, sleep: async () => {}, sendToDlq: vi.fn(async () => {}), markDone: vi.fn(async () => {}) };
   it('skips duplicates', async () => {
     const h = vi.fn(async () => {});
-    expect(await processMessage('k', h, { ...base, claim: async () => false })).toBe('duplicate');
+    expect(await processMessage('k', h, { ...base, isDone: async () => true })).toBe('duplicate');
     expect(h).not.toHaveBeenCalled();
   });
   it('retries then succeeds', async () => {
     let n = 0;
     const h = vi.fn(async () => { if (++n < 3) throw new Error('flaky'); });
-    expect(await processMessage('k', h, { ...base, claim: async () => true })).toBe('processed');
+    expect(await processMessage('k', h, { ...base, isDone: async () => false })).toBe('processed');
     expect(h).toHaveBeenCalledTimes(3);
+  });
+  it('marks done only after success', async () => {
+    const markDone = vi.fn(async () => {});
+    await expect(processMessage('k', async () => {}, { ...base, markDone, isDone: async () => false })).resolves.toBe('processed');
+    expect(markDone).toHaveBeenCalledWith('k');
   });
   it('dead-letters after retries are exhausted', async () => {
     const dlq = vi.fn(async () => {});
     const h = vi.fn(async () => { throw new Error('boom'); });
-    expect(await processMessage('k', h, { ...base, sendToDlq: dlq, claim: async () => true })).toBe('dead-lettered');
+    expect(await processMessage('k', h, { ...base, sendToDlq: dlq, isDone: async () => false })).toBe('dead-lettered');
     expect(h).toHaveBeenCalledTimes(3);
     expect(dlq).toHaveBeenCalledOnce();
   });

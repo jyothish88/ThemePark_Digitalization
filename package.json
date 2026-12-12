@@ -22,15 +22,19 @@
     "infra:wait": "node scripts/wait-for.mjs",
     "db:migrate": "pnpm --filter @parkpal/db build && pnpm --filter @parkpal/db db:migrate",
     "db:reset": "pnpm --filter @parkpal/db... build && pnpm --filter @parkpal/db db:reset",
-    "seed": "pnpm --filter @parkpal/db... build && pnpm --filter @parkpal/db seed"
+    "seed": "pnpm --filter @parkpal/db... build && pnpm --filter @parkpal/db seed",
+    "test:int": "turbo run test:int --concurrency=1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
     "turbo": "^2.11.14",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",

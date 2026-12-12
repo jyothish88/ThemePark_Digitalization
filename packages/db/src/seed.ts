@@ -15,6 +15,8 @@ import { count, sql } from 'drizzle-orm';
 import { readDbEnv } from './env.js';
 import { Footfall, MenuDoc, RideStatusHistory, WaitHistory, connectMongo, disconnectMongo } from './mongo.js';
 import { createDb, type Db } from './pg.js';
+import { ensureSlots } from './slots.js';
+import { seedWorld } from './world.js';
 import * as s from './schema.js';
 
 /**
@@ -25,8 +27,6 @@ import * as s from './schema.js';
 const HISTORY_DAYS = 30;
 const SAMPLE_EVERY_MIN = 15;
 const FAMILIES = 50;
-/** Share of each ride's hourly capacity offered as virtual-pass slots. */
-const PASS_SHARE = 0.3;
 
 const env = readDbEnv();
 const config = loadParkConfig();
@@ -34,53 +34,8 @@ const today = parkToday(env.PARK_TZ);
 faker.seed(env.SEED);
 
 
-async function seedWorld(db: Db, c: ParkConfig) {
-  await db.insert(s.zones).values(c.zones.map(({ id, name, color }) => ({ id, name, color })))
-    .onConflictDoUpdate({ target: s.zones.id, set: { name: sql`excluded.name`, color: sql`excluded.color` } });
-
-  await db.insert(s.rides).values(c.rides.map((r) => ({ ...r, status: 'OPEN' as const, statusReason: null })))
-    .onConflictDoUpdate({
-      target: s.rides.id,
-      set: Object.fromEntries(
-        ['zone_id', 'name', 'description', 'category', 'min_height_cm', 'throughput_per_hr', 'duration_min', 'thrill_level',
-          'rain_sensitive', 'popularity', 'x', 'y', 'status', 'status_reason'].map((col) => [col, sql.raw(`excluded.${col}`)]),
-      ),
-    });
-
-  await db.insert(s.cafes).values(c.cafes)
-    .onConflictDoUpdate({
-      target: s.cafes.id,
-      set: Object.fromEntries(
-        ['zone_id', 'name', 'cuisine', 'x', 'y', 'prep_capacity_per_15min', 'pickup_windows', 'opens', 'closes']
-          .map((col) => [col, sql.raw(`excluded.${col}`)]),
-      ),
-    });
-
-  for (const menu of c.menus) {
-    await MenuDoc.updateOne({ cafeId: menu.cafeId }, { $set: { ...menu, updatedAt: new Date() } }, { upsert: true });
-  }
-}
-
 async function seedSlots(db: Db, c: ParkConfig, date: string) {
-  const rows = [];
-  const [openH] = c.park.opens.split(':').map(Number) as [number];
-  const [closeH] = c.park.closes.split(':').map(Number) as [number];
-  const step = c.park.passSlotMinutes;
-  for (const ride of c.rides) {
-    const capacity = Math.max(10, Math.round((ride.throughputPerHr * PASS_SHARE * step) / 60));
-    for (let min = openH * 60; min + step <= closeH * 60; min += step) {
-      const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-      rows.push({
-        rideId: ride.id,
-        windowStart: parkTimeToUtc(date, hhmm(min), env.PARK_TZ),
-        windowEnd: parkTimeToUtc(date, hhmm(min + step), env.PARK_TZ),
-        capacity,
-      });
-    }
-  }
-  // Keep `booked` on rerun: reseeding must never wipe live bookings.
-  await db.insert(s.passSlots).values(rows)
-    .onConflictDoUpdate({ target: [s.passSlots.rideId, s.passSlots.windowStart], set: { capacity: sql`greatest(excluded.capacity, ${s.passSlots.booked})` } });
+  await ensureSlots(db, c, date, env.PARK_TZ);
 }
 
 async function upsertUser(db: Db, email: string, displayName: string, role: 'guest' | 'staff' | 'kitchen' | 'admin', passwordHash: string) {

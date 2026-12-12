@@ -8,6 +8,7 @@ export const Topics = {
   CDC_RESERVATIONS: 'pg.public.reservations',
   CDC_ORDERS: 'pg.public.orders',
   FOOTFALL_RAW: 'footfall.raw',
+  WAITS_UPDATED: 'waits.updated',
   NOTIFICATIONS_OUT: 'notifications.out',
 } as const;
 export const dlq = (topic: string): string => `${topic}.dlq`;
@@ -43,30 +44,32 @@ export const FootfallEvent = z.object({
 });
 export type FootfallEvent = z.infer<typeof FootfallEvent>;
 
-/** Debezium rows after the ExtractNewRecordState SMT (snake_case DB columns). */
-export const CdcRideRow = z.object({
-  id: z.string(),
-  status: RideStatus,
-  status_reason: z.string().nullable().optional(),
-  __op: z.enum(['c', 'u', 'd', 'r']).optional(),
-  __lsn: z.number().optional(),
+/**
+ * Debezium change event (JSON converter, schemas disabled). We keep the full envelope rather than unwrapping,
+ * because consumers need `before` to tell a status change from any other update.
+ * Rows are loose: only the columns consumers read are declared.
+ */
+export const cdcEnvelope = <T extends z.ZodType>(row: T) =>
+  z.looseObject({
+    before: row.nullable(),
+    after: row.nullable(),
+    op: z.enum(['c', 'u', 'd', 'r', 't', 'm']),
+    source: z.looseObject({ lsn: z.number().nullable().optional(), ts_ms: z.number() }),
+  });
+
+export const CdcRideRow = z.looseObject({ id: z.string(), name: z.string(), status: RideStatus, status_reason: z.string().nullable().optional() });
+export const CdcReservationRow = z.looseObject({
+  id: z.string(), ticket_id: z.string(), slot_id: z.string(), ride_id: z.string(), status: PassStatus, party_size: z.number(),
 });
-export const CdcReservationRow = z.object({
-  id: z.string(),
-  ticket_id: z.string(),
-  slot_id: z.string(),
-  status: PassStatus,
-  __op: z.enum(['c', 'u', 'd', 'r']).optional(),
-  __lsn: z.number().optional(),
+export const CdcOrderRow = z.looseObject({
+  id: z.string(), user_id: z.string(), cafe_id: z.string(), status: OrderStatus, pickup_window: z.number().nullable().optional(),
 });
-export const CdcOrderRow = z.object({
-  id: z.string(),
-  user_id: z.string(),
-  status: OrderStatus,
-  pickup_window: z.number().nullable().optional(),
-  __op: z.enum(['c', 'u', 'd', 'r']).optional(),
-  __lsn: z.number().optional(),
-});
+export const RideChange = cdcEnvelope(CdcRideRow);
+export const ReservationChange = cdcEnvelope(CdcReservationRow);
+export const OrderChange = cdcEnvelope(CdcOrderRow);
+export type RideChange = z.infer<typeof RideChange>;
+export type ReservationChange = z.infer<typeof ReservationChange>;
+export type OrderChange = z.infer<typeof OrderChange>;
 
 export const NotificationType = z.enum(['RIDE_PAUSED', 'RIDE_REOPENED', 'PASS_WINDOW_OPEN', 'PASS_EXTENDED', 'ORDER_READY']);
 export const NotificationMessage = z.object({
@@ -79,3 +82,6 @@ export const NotificationMessage = z.object({
   createdAt: IsoDateTime,
 });
 export type NotificationMessage = z.infer<typeof NotificationMessage>;
+
+export const WaitUpdate = z.object({ rideId: Id, waitMin: z.number().int().min(0), queueCount: z.number().int().min(0), ts: IsoDateTime });
+export type WaitUpdate = z.infer<typeof WaitUpdate>;

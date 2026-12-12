@@ -1,0 +1,129 @@
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+import type { Server } from 'node:http';
+import { trace } from '@opentelemetry/api';
+import { ErrorCodes, InternalHeaders, Role } from '@parkpal/contracts';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { z } from 'zod';
+import { AppError, toApiError } from './errors.js';
+import type { Logger } from './logger.js';
+
+export interface RequestUser {
+  id: string;
+  role: Role;
+}
+declare module 'express-serve-static-core' {
+  interface Request {
+    user?: RequestUser;
+  }
+}
+
+export interface ServiceOptions {
+  name: string;
+  logger: Logger;
+  /** Shared secret the BFF sends on every internal call. Services are never reachable without it. */
+  internalToken: string;
+  /** Dependency checks for /readyz, e.g. { postgres: () => pool.query('select 1') }. */
+  readiness: Record<string, () => Promise<unknown>>;
+  routes: (app: Express) => void;
+}
+
+const currentTraceId = () => trace.getActiveSpan()?.spanContext().traceId;
+
+function sameSecret(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+/** Parse request input or throw a 400 with the Zod issues. */
+export function validate<T extends z.ZodType>(schema: T, data: unknown): z.infer<T> {
+  const r = schema.safeParse(data);
+  if (!r.success) {
+    throw new AppError(ErrorCodes.VALIDATION, 'Invalid request', r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
+  }
+  return r.data;
+}
+
+export function requireUser(req: Request, ...roles: Role[]): RequestUser {
+  if (!req.user) throw new AppError(ErrorCodes.UNAUTHENTICATED, 'Sign in first');
+  if (roles.length && !roles.includes(req.user.role)) throw new AppError(ErrorCodes.FORBIDDEN, 'Not allowed');
+  return req.user;
+}
+
+/** Standard internal service: health, readiness, internal auth, user context, JSON errors (guide C3, C7). */
+export function createService(o: ServiceOptions): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', false);
+  app.use(helmet());
+  app.use(
+    pinoHttp({
+      logger: o.logger,
+      genReqId: (req) => (req.headers[InternalHeaders.REQUEST_ID] as string | undefined) ?? randomUUID(),
+      autoLogging: { ignore: (req) => req.url === '/healthz' || req.url === '/readyz' },
+    }),
+  );
+
+  app.get('/healthz', (_req, res) => void res.json({ status: 'ok', service: o.name }));
+  app.get('/readyz', async (_req, res) => {
+    const results = await Promise.all(
+      Object.entries(o.readiness).map(async ([name, check]) => {
+        try {
+          await Promise.race([check(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))]);
+          return [name, 'ok'] as const;
+        } catch (err) {
+          return [name, (err as Error).message] as const;
+        }
+      }),
+    );
+    const ok = results.every(([, s]) => s === 'ok');
+    res.status(ok ? 200 : 503).json({ status: ok ? 'ready' : 'not_ready', checks: Object.fromEntries(results) });
+  });
+
+  app.use((req, _res, next) => {
+    const token = req.header(InternalHeaders.TOKEN);
+    if (!token || !sameSecret(token, o.internalToken)) return next(new AppError(ErrorCodes.UNAUTHENTICATED, 'Internal token missing or invalid'));
+    const id = req.header(InternalHeaders.USER_ID);
+    const role = Role.safeParse(req.header(InternalHeaders.USER_ROLE));
+    if (id && z.uuid().safeParse(id).success && role.success) req.user = { id, role: role.data };
+    next();
+  });
+  app.use(express.json({ limit: '100kb' }));
+
+  o.routes(app);
+
+  app.use((_req, _res, next) => next(new AppError(ErrorCodes.NOT_FOUND, 'Route not found')));
+  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+    // Malformed JSON bodies come from express.json as 400 SyntaxErrors.
+    const parsed = err instanceof SyntaxError && 'body' in err ? new AppError(ErrorCodes.VALIDATION, 'Malformed JSON body') : err;
+    const { status, body } = toApiError(parsed, currentTraceId());
+    if (status >= 500) req.log.error({ err }, 'request failed');
+    res.status(status).json(body);
+  });
+  return app;
+}
+
+/** Listen and shut down cleanly on SIGTERM/SIGINT: stop accepting, drain, then close dependencies. */
+export function startService(app: Express, port: number, logger: Logger, onShutdown: () => Promise<void>): Server {
+  const server = app.listen(port, () => logger.info({ port }, 'listening'));
+  let closing = false;
+  const stop = (signal: string) => {
+    if (closing) return;
+    closing = true;
+    logger.info({ signal }, 'shutting down');
+    const force = setTimeout(() => process.exit(1), 10_000).unref();
+    server.close(() => {
+      onShutdown()
+        .catch((err) => logger.error({ err }, 'shutdown error'))
+        .finally(() => {
+          clearTimeout(force);
+          process.exit(0);
+        });
+    });
+  };
+  process.once('SIGTERM', () => stop('SIGTERM'));
+  process.once('SIGINT', () => stop('SIGINT'));
+  return server;
+}

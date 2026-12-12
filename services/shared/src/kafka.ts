@@ -7,8 +7,10 @@ export function createKafka(clientId: string, brokers: string[]): Kafka {
 export interface ProcessOptions {
   retries: number;
   backoffMs: number;
-  /** Returns true the first time a key is seen (e.g. Redis SET NX). */
-  claim: (dedupeKey: string) => Promise<boolean>;
+  /** True if this message was already processed successfully. */
+  isDone: (dedupeKey: string) => Promise<boolean>;
+  /** Called only after success, so a crash mid-handler leads to a retry, never a lost message. */
+  markDone: (dedupeKey: string) => Promise<void>;
   sendToDlq: (error: Error) => Promise<void>;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -24,12 +26,13 @@ export async function processMessage(
   handler: () => Promise<void>,
   o: ProcessOptions,
 ): Promise<ProcessOutcome> {
-  if (!(await o.claim(dedupeKey))) return 'duplicate';
+  if (await o.isDone(dedupeKey)) return 'duplicate';
   const sleep = o.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   let lastErr: Error = new Error('unknown');
   for (let attempt = 0; attempt <= o.retries; attempt++) {
     try {
       await handler();
+      await o.markDone(dedupeKey);
       return 'processed';
     } catch (err) {
       lastErr = err instanceof Error ? err : new Error(String(err));
@@ -37,6 +40,7 @@ export async function processMessage(
     }
   }
   await o.sendToDlq(lastErr);
+  await o.markDone(dedupeKey);
   return 'dead-lettered';
 }
 

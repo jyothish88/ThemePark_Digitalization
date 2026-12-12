@@ -237,3 +237,16 @@ export const idempotencyKeys = pgTable('idempotency_keys', {
 /** Tables Debezium streams to Kafka (guide C5). Order matters only for readability. */
 export const CDC_TABLES = ['rides', 'reservations', 'orders'] as const;
 export const CDC_PUBLICATION = 'parkpal_cdc';
+
+export const pushTokens = pgTable(
+  'push_tokens',
+  {
+    token: text('token').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    platform: text('platform').notNull(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('push_tokens_user_idx').on(t.userId)],
+);

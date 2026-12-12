@@ -38,6 +38,18 @@ pnpm lint
 pnpm typecheck
 pnpm test
 ```
+Integration tests (need `pnpm infra:up`):
+```powershell
+pnpm test:int
+```
+
+## Services
+| Service | Port | Owns |
+|---|---|---|
+| ride-svc | 4101 | rides, live waits, status history |
+| pass-svc | 4102 | slots, virtual passes, scheduler |
+| dining-svc | 4103 | cafés, menus, orders |
+| notifier-svc | 4104 | notifications, push tokens |
 
 ## Mocks
 None yet.
@@ -50,4 +62,5 @@ None yet.
 | 5 | Polyglot persistence | `packages/db/src/schema.ts`, `packages/db/migrations/`, `packages/db/src/mongo.ts` |
 | 6 | CDC publication | `packages/db/migrations/0001_cdc_publication.sql` |
 | Custom data and map | | `data/park.config.json`, `data/map/park-map.svg` |
+| 4 | Caching | `services/pass-svc/src/slots.ts` (atomic Redis counters), `services/dining-svc/src/orders.ts` (menu cache), `services/ride-svc/src/handlers.ts` (live waits) |
 | Other items | | Filled in as phases complete |

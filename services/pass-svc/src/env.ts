@@ -12,4 +12,8 @@ export const PassEnv = BaseEnv.extend({
 });
 
 export const readEnv = () =>
-  loadEnv(PassEnv, { ...process.env, SERVICE_NAME: 'pass-svc', PORT: process.env.PASS_SVC_PORT ?? process.env.PORT });
+  loadEnv(PassEnv, {
+    ...process.env,
+    SERVICE_NAME: 'pass-svc',
+    PORT: process.env.PASS_SVC_PORT ?? process.env.PORT,
+  });

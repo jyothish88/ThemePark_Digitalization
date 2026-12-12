@@ -12,4 +12,8 @@ export const RideEnv = BaseEnv.extend({
 export type RideEnv = z.infer<typeof RideEnv>;
 
 export const readEnv = () =>
-  loadEnv(RideEnv, { ...process.env, SERVICE_NAME: 'ride-svc', PORT: process.env.RIDE_SVC_PORT ?? process.env.PORT });
+  loadEnv(RideEnv, {
+    ...process.env,
+    SERVICE_NAME: 'ride-svc',
+    PORT: process.env.RIDE_SVC_PORT ?? process.env.PORT,
+  });

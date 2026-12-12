@@ -13,7 +13,14 @@ import {
 import argon2 from 'argon2';
 import { count, sql } from 'drizzle-orm';
 import { readDbEnv } from './env.js';
-import { Footfall, MenuDoc, RideStatusHistory, WaitHistory, connectMongo, disconnectMongo } from './mongo.js';
+import {
+  Footfall,
+  MenuDoc,
+  RideStatusHistory,
+  WaitHistory,
+  connectMongo,
+  disconnectMongo,
+} from './mongo.js';
 import { createDb, type Db } from './pg.js';
 import { ensureSlots } from './slots.js';
 import { seedWorld } from './world.js';
@@ -33,23 +40,52 @@ const config = loadParkConfig();
 const today = parkToday(env.PARK_TZ);
 faker.seed(env.SEED);
 
-
 async function seedSlots(db: Db, c: ParkConfig, date: string) {
   await ensureSlots(db, c, date, env.PARK_TZ);
 }
 
-async function upsertUser(db: Db, email: string, displayName: string, role: 'guest' | 'staff' | 'kitchen' | 'admin', passwordHash: string) {
-  await db.insert(s.users).values({ email, displayName, role, passwordHash }).onConflictDoNothing({ target: s.users.email });
-  const [row] = await db.select({ id: s.users.id }).from(s.users).where(sql`${s.users.email} = ${email}`);
+async function upsertUser(
+  db: Db,
+  email: string,
+  displayName: string,
+  role: 'guest' | 'staff' | 'kitchen' | 'admin',
+  passwordHash: string,
+) {
+  await db
+    .insert(s.users)
+    .values({ email, displayName, role, passwordHash })
+    .onConflictDoNothing({ target: s.users.email });
+  const [row] = await db
+    .select({ id: s.users.id })
+    .from(s.users)
+    .where(sql`${s.users.email} = ${email}`);
   return row!.id;
 }
 
-async function upsertFamily(db: Db, userId: string, n: string, date: string, members: { name: string; heightCm: number }[]) {
-  await db.insert(s.tickets)
-    .values({ userId, code: `WV-${date}-${n}`, wristbandId: `WB-${date}-${n}`, parkDate: date, partySize: members.length })
+async function upsertFamily(
+  db: Db,
+  userId: string,
+  n: string,
+  date: string,
+  members: { name: string; heightCm: number }[],
+) {
+  await db
+    .insert(s.tickets)
+    .values({
+      userId,
+      code: `WV-${date}-${n}`,
+      wristbandId: `WB-${date}-${n}`,
+      parkDate: date,
+      partySize: members.length,
+    })
     .onConflictDoNothing({ target: s.tickets.code });
-  await db.insert(s.familyMembers).values(members.map((m) => ({ ...m, userId })))
-    .onConflictDoUpdate({ target: [s.familyMembers.userId, s.familyMembers.name], set: { heightCm: sql`excluded.height_cm` } });
+  await db
+    .insert(s.familyMembers)
+    .values(members.map((m) => ({ ...m, userId })))
+    .onConflictDoUpdate({
+      target: [s.familyMembers.userId, s.familyMembers.name],
+      set: { heightCm: sql`excluded.height_cm` },
+    });
 }
 
 async function seedPeople(db: Db, date: string) {
@@ -72,10 +108,22 @@ async function seedPeople(db: Db, date: string) {
     const adults = faker.number.int({ min: 1, max: 2 });
     const kids = faker.number.int({ min: 0, max: 3 });
     const members = [
-      ...Array.from({ length: adults }, (_, k) => ({ name: `${faker.person.firstName()} ${k}`, heightCm: faker.number.int({ min: 150, max: 190 }) })),
-      ...Array.from({ length: kids }, (_, k) => ({ name: `${faker.person.firstName()} k${k}`, heightCm: faker.number.int({ min: 90, max: 150 }) })),
+      ...Array.from({ length: adults }, (_, k) => ({
+        name: `${faker.person.firstName()} ${k}`,
+        heightCm: faker.number.int({ min: 150, max: 190 }),
+      })),
+      ...Array.from({ length: kids }, (_, k) => ({
+        name: `${faker.person.firstName()} k${k}`,
+        heightCm: faker.number.int({ min: 90, max: 150 }),
+      })),
     ];
-    const userId = await upsertUser(db, `family${n}@demo.park`, `${members[0]!.name.split(' ')[0]} ${last}`, 'guest', hash);
+    const userId = await upsertUser(
+      db,
+      `family${n}@demo.park`,
+      `${members[0]!.name.split(' ')[0]} ${last}`,
+      'guest',
+      hash,
+    );
     await upsertFamily(db, userId, n, date, members);
   }
 }
@@ -103,16 +151,39 @@ async function seedHistory(c: ParkConfig, date: string) {
         const hour = min / 60;
         const paused = rainy && ride.rainSensitive && hour >= rainHour && hour < rainHour + 1;
         const crowd = arrivalCurve(hour) * dayFactor(day);
-        const queue = paused ? 0 : queueLength(ride.throughputPerHr, ride.popularity, crowd, faker.number.float({ min: 0.9, max: 1.1 }));
-        const ts = parkTimeToUtc(day, `${String(Math.floor(hour)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`, env.PARK_TZ);
-        footfall.push({ ts, rideId: ride.id, queueCount: queue, entries: paused ? 0 : Math.round((ride.throughputPerHr * SAMPLE_EVERY_MIN) / 60) });
+        const queue = paused
+          ? 0
+          : queueLength(
+              ride.throughputPerHr,
+              ride.popularity,
+              crowd,
+              faker.number.float({ min: 0.9, max: 1.1 }),
+            );
+        const ts = parkTimeToUtc(
+          day,
+          `${String(Math.floor(hour)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`,
+          env.PARK_TZ,
+        );
+        footfall.push({
+          ts,
+          rideId: ride.id,
+          queueCount: queue,
+          entries: paused ? 0 : Math.round((ride.throughputPerHr * SAMPLE_EVERY_MIN) / 60),
+        });
         waits.push({ ts, rideId: ride.id, waitMin: estimateWaitMin(queue, ride.throughputPerHr) });
       }
       if (rainy && ride.rainSensitive) {
         const start = parkTimeToUtc(day, `${rainHour}:00`, env.PARK_TZ);
         statuses.push(
           { rideId: ride.id, from: 'OPEN', to: 'PAUSED', reason: 'rain', actor: 'seed', ts: start },
-          { rideId: ride.id, from: 'PAUSED', to: 'OPEN', reason: null, actor: 'seed', ts: new Date(start.getTime() + 3_600_000) },
+          {
+            rideId: ride.id,
+            from: 'PAUSED',
+            to: 'OPEN',
+            reason: null,
+            actor: 'seed',
+            ts: new Date(start.getTime() + 3_600_000),
+          },
         );
       }
     }
@@ -124,7 +195,15 @@ async function seedHistory(c: ParkConfig, date: string) {
 }
 
 export async function counts(db: Db) {
-  const pgTables = { zones: s.zones, rides: s.rides, cafes: s.cafes, pass_slots: s.passSlots, users: s.users, tickets: s.tickets, family_members: s.familyMembers };
+  const pgTables = {
+    zones: s.zones,
+    rides: s.rides,
+    cafes: s.cafes,
+    pass_slots: s.passSlots,
+    users: s.users,
+    tickets: s.tickets,
+    family_members: s.familyMembers,
+  };
   const out: Record<string, number> = {};
   for (const [name, table] of Object.entries(pgTables)) {
     const [row] = await db.select({ n: count() }).from(table);
@@ -145,7 +224,9 @@ try {
   await seedSlots(db, config, today);
   await seedPeople(db, today);
   await seedHistory(config, today);
-  console.warn(`Seeded park day ${today} (${env.PARK_TZ}) in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+  console.warn(
+    `Seeded park day ${today} (${env.PARK_TZ}) in ${((Date.now() - started) / 1000).toFixed(1)}s`,
+  );
   console.warn(JSON.stringify(await counts(db), null, 2));
 } finally {
   await pool.end();

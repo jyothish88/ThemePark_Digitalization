@@ -1,7 +1,14 @@
 import { Ride, RideStatus } from '@parkpal/contracts';
 import { WaitHistory, schema, type Db } from '@parkpal/db';
 import { parkTimeToUtc, parkToday } from '@parkpal/park-data';
-import { AppError, createService, requireUser, validate, type Logger, type Redis } from '@parkpal/shared';
+import {
+  AppError,
+  createService,
+  requireUser,
+  validate,
+  type Logger,
+  type Redis,
+} from '@parkpal/shared';
 import { asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 
@@ -19,9 +26,19 @@ export const waitKey = (rideId: string) => `wait:${rideId}`;
 
 type RideRow = typeof schema.rides.$inferSelect;
 const toRide = (r: RideRow): Ride => ({
-  id: r.id, zoneId: r.zoneId, name: r.name, category: r.category as Ride['category'], minHeightCm: r.minHeightCm,
-  throughputPerHr: r.throughputPerHr, durationMin: r.durationMin, thrillLevel: r.thrillLevel, rainSensitive: r.rainSensitive,
-  x: r.x, y: r.y, status: r.status, statusReason: r.statusReason,
+  id: r.id,
+  zoneId: r.zoneId,
+  name: r.name,
+  category: r.category as Ride['category'],
+  minHeightCm: r.minHeightCm,
+  throughputPerHr: r.throughputPerHr,
+  durationMin: r.durationMin,
+  thrillLevel: r.thrillLevel,
+  rainSensitive: r.rainSensitive,
+  x: r.x,
+  y: r.y,
+  status: r.status,
+  statusReason: r.statusReason,
 });
 
 /** Live wait from Redis; null when the ride isn't open or no reading exists yet. */
@@ -36,7 +53,10 @@ async function waitsFor(redis: Redis, rides: RideRow[]) {
   });
 }
 
-const StatusBody = z.object({ status: RideStatus, reason: z.string().trim().max(120).nullable().default(null) });
+const StatusBody = z.object({
+  status: RideStatus,
+  reason: z.string().trim().max(120).nullable().default(null),
+});
 
 export function createRideApp(d: RideDeps) {
   const now = d.now ?? (() => new Date());
@@ -74,7 +94,8 @@ export function createRideApp(d: RideDeps) {
             { $sort: { _id: 1 } },
           ]),
         ]);
-        const fmt = (rows: { _id: number; waitMin: number }[]) => rows.map((r) => ({ hour: r._id, waitMin: Math.round(r.waitMin) }));
+        const fmt = (rows: { _id: number; waitMin: number }[]) =>
+          rows.map((r) => ({ hour: r._id, waitMin: Math.round(r.waitMin) }));
         res.json({ ...toRide(row), ...wait, trend: { today: fmt(today_), typical: fmt(typical) } });
       });
 

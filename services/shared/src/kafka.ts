@@ -1,7 +1,12 @@
 import { Kafka, logLevel, type Consumer, type Producer } from 'kafkajs';
 
 export function createKafka(clientId: string, brokers: string[]): Kafka {
-  return new Kafka({ clientId, brokers, logLevel: logLevel.WARN, retry: { retries: 8, initialRetryTime: 300 } });
+  return new Kafka({
+    clientId,
+    brokers,
+    logLevel: logLevel.WARN,
+    retry: { retries: 8, initialRetryTime: 300 },
+  });
 }
 
 export interface ProcessOptions {

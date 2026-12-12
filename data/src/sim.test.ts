@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, arrivalCurve, dayFactor, estimateWaitMin, parkTimeToUtc, parkToday, queueLength } from './index.js';
+import {
+  addDays,
+  arrivalCurve,
+  dayFactor,
+  estimateWaitMin,
+  parkTimeToUtc,
+  parkToday,
+  queueLength,
+} from './index.js';
 
 describe('crowd model', () => {
   it('is zero when closed and peaks in the afternoon', () => {
@@ -22,9 +30,15 @@ describe('crowd model', () => {
 
 describe('park time', () => {
   it('converts park-local time to UTC', () => {
-    expect(parkTimeToUtc('2026-12-12', '09:00', 'Asia/Kolkata').toISOString()).toBe('2026-12-12T03:30:00.000Z');
-    expect(parkTimeToUtc('2026-07-01', '09:00', 'America/New_York').toISOString()).toBe('2026-07-01T13:00:00.000Z'); // EDT
-    expect(parkTimeToUtc('2026-12-01', '09:00', 'America/New_York').toISOString()).toBe('2026-12-01T14:00:00.000Z'); // EST
+    expect(parkTimeToUtc('2026-12-12', '09:00', 'Asia/Kolkata').toISOString()).toBe(
+      '2026-12-12T03:30:00.000Z',
+    );
+    expect(parkTimeToUtc('2026-07-01', '09:00', 'America/New_York').toISOString()).toBe(
+      '2026-07-01T13:00:00.000Z',
+    ); // EDT
+    expect(parkTimeToUtc('2026-12-01', '09:00', 'America/New_York').toISOString()).toBe(
+      '2026-12-01T14:00:00.000Z',
+    ); // EST
   });
   it('knows the park-local date', () => {
     expect(parkToday('Asia/Kolkata', new Date('2026-12-12T20:00:00Z'))).toBe('2026-12-13');

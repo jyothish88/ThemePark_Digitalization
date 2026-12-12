@@ -25,10 +25,23 @@ export async function schedulerTick(db: Db, now: Date) {
   return { called: called.rowCount ?? 0, expired: expired.rowCount ?? 0 };
 }
 
-export function startScheduler(o: { db: Db; redis: Redis; logger: Logger; config: ParkConfig; timeZone: string; intervalMs: number }) {
+export function startScheduler(o: {
+  db: Db;
+  redis: Redis;
+  logger: Logger;
+  config: ParkConfig;
+  timeZone: string;
+  intervalMs: number;
+}) {
   let slotsReadyFor = '';
   const run = async () => {
-    const lock = await o.redis.set('lock:pass-scheduler', '1', 'PX', Math.max(1000, o.intervalMs - 500), 'NX');
+    const lock = await o.redis.set(
+      'lock:pass-scheduler',
+      '1',
+      'PX',
+      Math.max(1000, o.intervalMs - 500),
+      'NX',
+    );
     if (!lock) return;
     const now = new Date();
     const today = parkToday(o.timeZone, now);
@@ -41,7 +54,10 @@ export function startScheduler(o: { db: Db; redis: Redis; logger: Logger; config
     const res = await schedulerTick(o.db, now);
     if (res.called || res.expired) o.logger.info(res, 'scheduler tick');
   };
-  const timer = setInterval(() => run().catch((err) => o.logger.error({ err }, 'scheduler tick failed')), o.intervalMs);
+  const timer = setInterval(
+    () => run().catch((err) => o.logger.error({ err }, 'scheduler tick failed')),
+    o.intervalMs,
+  );
   void run().catch((err) => o.logger.error({ err }, 'scheduler tick failed'));
   return () => clearInterval(timer);
 }

@@ -16,6 +16,8 @@ export interface RequestUser {
 declare module 'express-serve-static-core' {
   interface Request {
     user?: RequestUser;
+    /** Unparsed body, kept for webhook signature checks (e.g. Stripe). */
+    rawBody?: Buffer;
   }
 }
 
@@ -24,6 +26,11 @@ export interface ServiceOptions {
   logger: Logger;
   /** Shared secret the BFF sends on every internal call. Services are never reachable without it. */
   internalToken: string;
+  /**
+   * Public edge mode (the BFF): no internal token; callers authenticate with their own middleware.
+   * `corsOrigins` is the browser origin allow-list.
+   */
+  edge?: { corsOrigins: string[] };
   /** Dependency checks for /readyz, e.g. { postgres: () => pool.query('select 1') }. */
   readiness: Record<string, () => Promise<unknown>>;
   routes: (app: Express) => void;
@@ -41,14 +48,19 @@ function sameSecret(a: string, b: string): boolean {
 export function validate<T extends z.ZodType>(schema: T, data: unknown): z.infer<T> {
   const r = schema.safeParse(data);
   if (!r.success) {
-    throw new AppError(ErrorCodes.VALIDATION, 'Invalid request', r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
+    throw new AppError(
+      ErrorCodes.VALIDATION,
+      'Invalid request',
+      r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+    );
   }
   return r.data;
 }
 
 export function requireUser(req: Request, ...roles: Role[]): RequestUser {
   if (!req.user) throw new AppError(ErrorCodes.UNAUTHENTICATED, 'Sign in first');
-  if (roles.length && !roles.includes(req.user.role)) throw new AppError(ErrorCodes.FORBIDDEN, 'Not allowed');
+  if (roles.length && !roles.includes(req.user.role))
+    throw new AppError(ErrorCodes.FORBIDDEN, 'Not allowed');
   return req.user;
 }
 
@@ -61,7 +73,8 @@ export function createService(o: ServiceOptions): Express {
   app.use(
     pinoHttp({
       logger: o.logger,
-      genReqId: (req) => (req.headers[InternalHeaders.REQUEST_ID] as string | undefined) ?? randomUUID(),
+      genReqId: (req) =>
+        (req.headers[InternalHeaders.REQUEST_ID] as string | undefined) ?? randomUUID(),
       autoLogging: { ignore: (req) => req.url === '/healthz' || req.url === '/readyz' },
     }),
   );
@@ -71,7 +84,10 @@ export function createService(o: ServiceOptions): Express {
     const results = await Promise.all(
       Object.entries(o.readiness).map(async ([name, check]) => {
         try {
-          await Promise.race([check(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))]);
+          await Promise.race([
+            check(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000)),
+          ]);
           return [name, 'ok'] as const;
         } catch (err) {
           return [name, (err as Error).message] as const;
@@ -79,25 +95,57 @@ export function createService(o: ServiceOptions): Express {
       }),
     );
     const ok = results.every(([, s]) => s === 'ok');
-    res.status(ok ? 200 : 503).json({ status: ok ? 'ready' : 'not_ready', checks: Object.fromEntries(results) });
+    res
+      .status(ok ? 200 : 503)
+      .json({ status: ok ? 'ready' : 'not_ready', checks: Object.fromEntries(results) });
   });
 
+  if (o.edge) {
+    const allowed = new Set(o.edge.corsOrigins);
+    app.use((req, res, next) => {
+      const origin = req.header('origin');
+      if (origin && allowed.has(origin)) {
+        res.setHeader('access-control-allow-origin', origin);
+        res.setHeader('vary', 'Origin');
+        res.setHeader(
+          'access-control-allow-headers',
+          'authorization, content-type, idempotency-key, x-client',
+        );
+        res.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+        res.setHeader('access-control-expose-headers', 'x-cache, x-request-id, retry-after');
+        res.setHeader('access-control-max-age', '600');
+      }
+      if (req.method === 'OPTIONS')
+        return void res.status(origin && allowed.has(origin) ? 204 : 403).end();
+      next();
+    });
+  }
   app.use((req, _res, next) => {
+    if (o.edge) return next();
     const token = req.header(InternalHeaders.TOKEN);
-    if (!token || !sameSecret(token, o.internalToken)) return next(new AppError(ErrorCodes.UNAUTHENTICATED, 'Internal token missing or invalid'));
+    if (!token || !sameSecret(token, o.internalToken))
+      return next(new AppError(ErrorCodes.UNAUTHENTICATED, 'Internal token missing or invalid'));
     const id = req.header(InternalHeaders.USER_ID);
     const role = Role.safeParse(req.header(InternalHeaders.USER_ROLE));
     if (id && z.uuid().safeParse(id).success && role.success) req.user = { id, role: role.data };
     next();
   });
-  app.use(express.json({ limit: '100kb' }));
+  app.use(
+    express.json({
+      limit: '100kb',
+      verify: (req, _res, buf) => void ((req as Request).rawBody = buf),
+    }),
+  );
 
   o.routes(app);
 
   app.use((_req, _res, next) => next(new AppError(ErrorCodes.NOT_FOUND, 'Route not found')));
   app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
     // Malformed JSON bodies come from express.json as 400 SyntaxErrors.
-    const parsed = err instanceof SyntaxError && 'body' in err ? new AppError(ErrorCodes.VALIDATION, 'Malformed JSON body') : err;
+    const parsed =
+      err instanceof SyntaxError && 'body' in err
+        ? new AppError(ErrorCodes.VALIDATION, 'Malformed JSON body')
+        : err;
     const { status, body } = toApiError(parsed, currentTraceId());
     if (status >= 500) req.log.error({ err }, 'request failed');
     res.status(status).json(body);
@@ -106,7 +154,12 @@ export function createService(o: ServiceOptions): Express {
 }
 
 /** Listen and shut down cleanly on SIGTERM/SIGINT: stop accepting, drain, then close dependencies. */
-export function startService(app: Express, port: number, logger: Logger, onShutdown: () => Promise<void>): Server {
+export function startService(
+  app: Express,
+  port: number,
+  logger: Logger,
+  onShutdown: () => Promise<void>,
+): Server {
   const server = app.listen(port, () => logger.info({ port }, 'listening'));
   let closing = false;
   const stop = (signal: string) => {

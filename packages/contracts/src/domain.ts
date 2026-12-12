@@ -25,7 +25,14 @@ export type Ride = z.infer<typeof Ride>;
 
 /** Explore list item: UI-shaped DTO produced by the BFF aggregator. */
 export const RideCard = Ride.pick({
-  id: true, name: true, zoneId: true, category: true, x: true, y: true, status: true, minHeightCm: true,
+  id: true,
+  name: true,
+  zoneId: true,
+  category: true,
+  x: true,
+  y: true,
+  status: true,
+  minHeightCm: true,
 }).extend({
   waitMin: z.number().int().min(0).nullable(),
   canRide: z.array(z.string()),
@@ -96,7 +103,10 @@ export const canTransitionOrder = (from: OrderStatus, to: OrderStatus): boolean 
 
 export const PlaceOrderRequest = z.object({
   cafeId: Id,
-  items: z.array(z.object({ menuItemId: Id, qty: z.number().int().min(1).max(20) })).min(1).max(30),
+  items: z
+    .array(z.object({ menuItemId: Id, qty: z.number().int().min(1).max(20) }))
+    .min(1)
+    .max(30),
   pickupAt: IsoDateTime.nullable(),
   turnstileToken: z.string().optional(),
 });
@@ -109,6 +119,8 @@ export const Order = z.object({
   totalCents: z.number().int().min(0),
   pickupAt: IsoDateTime.nullable(),
   pickupWindow: z.number().int().nullable(),
-  items: z.array(z.object({ name: z.string(), qty: z.number().int(), unitCents: z.number().int() })),
+  items: z.array(
+    z.object({ name: z.string(), qty: z.number().int(), unitCents: z.number().int() }),
+  ),
 });
 export type Order = z.infer<typeof Order>;

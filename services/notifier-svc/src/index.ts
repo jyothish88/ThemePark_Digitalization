@@ -16,15 +16,31 @@ const kafka = createKafka(env.SERVICE_NAME, env.KAFKA_BROKERS);
 const producer = kafka.producer();
 await producer.connect();
 
-const deps = { db, logger, producer, push: expoPushSender(env.EXPO_PUSH_URL, logger), timeZone: env.PARK_TZ, now: () => new Date() };
+const deps = {
+  db,
+  logger,
+  producer,
+  push: expoPushSender(env.EXPO_PUSH_URL, logger),
+  timeZone: env.PARK_TZ,
+  now: () => new Date(),
+};
 const stopConsumer = await runConsumer({
-  kafka, redis, logger, groupId: 'notifier-svc', topics: [Topics.CDC_RIDES, Topics.CDC_RESERVATIONS, Topics.CDC_ORDERS],
+  kafka,
+  redis,
+  logger,
+  groupId: 'notifier-svc',
+  topics: [Topics.CDC_RIDES, Topics.CDC_RESERVATIONS, Topics.CDC_ORDERS],
   handle: async (topic, value) => void (await route(deps, topic, value)),
 });
 
 const app = createNotifierApp({
-  db, logger, internalToken: env.INTERNAL_TOKEN,
-  readiness: { postgres: () => pool.query('select 1'), mongo: async () => mongoose.connection.db?.admin().ping() },
+  db,
+  logger,
+  internalToken: env.INTERNAL_TOKEN,
+  readiness: {
+    postgres: () => pool.query('select 1'),
+    mongo: async () => mongoose.connection.db?.admin().ping(),
+  },
 });
 startService(app, env.PORT, logger, async () => {
   await stopConsumer();

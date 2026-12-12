@@ -12,7 +12,10 @@ export function renderParkSvg(c: ParkConfig): string {
   const zones = c.zones
     .map((z) => {
       const pts = z.polygon.map((p) => p.join(',')).join(' ');
-      const [cx, cy] = z.polygon.reduce(([ax, ay], [x, y]) => [ax + x / z.polygon.length, ay + y / z.polygon.length], [0, 0]);
+      const [cx, cy] = z.polygon.reduce(
+        ([ax, ay], [x, y]) => [ax + x / z.polygon.length, ay + y / z.polygon.length],
+        [0, 0],
+      );
       return `<g id="${z.id}" class="zone"><polygon points="${pts}" fill="${z.color}" fill-opacity="0.18" stroke="${z.color}" stroke-width="3" rx="12"/><text x="${Math.round(cx)}" y="${Math.round(cy)}" class="zone-label" text-anchor="middle">${esc(z.name)}</text></g>`;
     })
     .join('\n    ');
@@ -24,10 +27,16 @@ export function renderParkSvg(c: ParkConfig): string {
     })
     .join('');
   const rides = c.rides
-    .map((r) => `<g id="${r.id}" class="ride" data-zone="${r.zoneId}"><circle cx="${r.x}" cy="${r.y}" r="16"/><text x="${r.x}" y="${r.y + 34}" text-anchor="middle">${esc(r.name)}</text></g>`)
+    .map(
+      (r) =>
+        `<g id="${r.id}" class="ride" data-zone="${r.zoneId}"><circle cx="${r.x}" cy="${r.y}" r="16"/><text x="${r.x}" y="${r.y + 34}" text-anchor="middle">${esc(r.name)}</text></g>`,
+    )
     .join('\n    ');
   const cafes = c.cafes
-    .map((f) => `<g id="${f.id}" class="cafe" data-zone="${f.zoneId}"><rect x="${f.x - 13}" y="${f.y - 13}" width="26" height="26" rx="6"/><text x="${f.x}" y="${f.y + 30}" text-anchor="middle">${esc(f.name)}</text></g>`)
+    .map(
+      (f) =>
+        `<g id="${f.id}" class="cafe" data-zone="${f.zoneId}"><rect x="${f.x - 13}" y="${f.y - 13}" width="26" height="26" rx="6"/><text x="${f.x}" y="${f.y + 30}" text-anchor="middle">${esc(f.name)}</text></g>`,
+    )
     .join('\n    ');
   const shows = c.shows
     .map((s) =>

@@ -20,7 +20,9 @@ export function loadEnv<T extends z.ZodType>(
 ): z.infer<T> {
   const result = schema.safeParse(source);
   if (!result.success) {
-    const lines = result.error.issues.map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`);
+    const lines = result.error.issues.map(
+      (i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`,
+    );
     console.error(`Invalid environment configuration:\n${lines.join('\n')}`);
     return exit(1);
   }

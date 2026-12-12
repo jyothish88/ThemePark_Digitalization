@@ -28,7 +28,10 @@ export function createHttpClient(opts: HttpClientOptions) {
     if (res.status >= 500) throw new Error(`upstream ${res.status} ${path}`);
     if (!res.ok) {
       const e = (body ?? {}) as { code?: string; message?: string };
-      const err = new AppError((e.code as never) ?? ErrorCodes.INTERNAL, e.message ?? `HTTP ${res.status}`);
+      const err = new AppError(
+        (e.code as never) ?? ErrorCodes.INTERNAL,
+        e.message ?? `HTTP ${res.status}`,
+      );
       (err as { passthrough?: boolean }).passthrough = true;
       throw err;
     }

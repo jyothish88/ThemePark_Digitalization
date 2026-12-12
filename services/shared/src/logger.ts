@@ -8,7 +8,10 @@ export function createLogger(service: string, level = 'info'): Logger {
     level,
     base: { service },
     timestamp: pino.stdTimeFunctions.isoTime,
-    redact: { paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.token'], remove: true },
+    redact: {
+      paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.token'],
+      remove: true,
+    },
     mixin() {
       const ctx = trace.getActiveSpan()?.spanContext();
       return ctx ? { traceId: ctx.traceId, spanId: ctx.spanId } : {};

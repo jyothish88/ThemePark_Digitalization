@@ -6,7 +6,8 @@ import { passSlots } from './schema.js';
 /** Share of each ride's hourly capacity offered as virtual-pass slots. */
 export const PASS_SHARE = 0.3;
 
-const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const hhmm = (m: number) =>
+  `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 /** Slot rows for one park day: every `passSlotMinutes` from opening to closing, for every ride. */
 export function buildSlotRows(c: ParkConfig, date: string, timeZone: string) {
@@ -31,11 +32,19 @@ export function buildSlotRows(c: ParkConfig, date: string, timeZone: string) {
 }
 
 /** Idempotent: existing slots keep their bookings; capacity never drops below what is booked. */
-export async function ensureSlots(db: Db, c: ParkConfig, date: string, timeZone: string): Promise<number> {
+export async function ensureSlots(
+  db: Db,
+  c: ParkConfig,
+  date: string,
+  timeZone: string,
+): Promise<number> {
   const rows = buildSlotRows(c, date, timeZone);
   await db
     .insert(passSlots)
     .values(rows)
-    .onConflictDoUpdate({ target: [passSlots.rideId, passSlots.windowStart], set: { capacity: sql`greatest(excluded.capacity, ${passSlots.booked})` } });
+    .onConflictDoUpdate({
+      target: [passSlots.rideId, passSlots.windowStart],
+      set: { capacity: sql`greatest(excluded.capacity, ${passSlots.booked})` },
+    });
   return rows.length;
 }

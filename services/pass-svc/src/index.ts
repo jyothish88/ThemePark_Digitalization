@@ -16,13 +16,30 @@ const now = () => new Date();
 
 const kafka = createKafka(env.SERVICE_NAME, env.KAFKA_BROKERS);
 const stopConsumer = await runConsumer({
-  kafka, redis, logger, groupId: 'pass-svc', topics: [Topics.CDC_RIDES],
+  kafka,
+  redis,
+  logger,
+  groupId: 'pass-svc',
+  topics: [Topics.CDC_RIDES],
   handle: async (_topic, value) => void (await handleRidePaused({ db, redis, logger, now }, value)),
 });
-const stopScheduler = startScheduler({ db, redis, logger, config, timeZone: env.PARK_TZ, intervalMs: env.SCHEDULER_INTERVAL_MS });
+const stopScheduler = startScheduler({
+  db,
+  redis,
+  logger,
+  config,
+  timeZone: env.PARK_TZ,
+  intervalMs: env.SCHEDULER_INTERVAL_MS,
+});
 
 const app = createPassApp({
-  db, redis, logger, now, qrSecret: env.QR_HMAC_SECRET, maxActivePasses: config.park.maxActivePassesPerTicket, timeZone: env.PARK_TZ,
+  db,
+  redis,
+  logger,
+  now,
+  qrSecret: env.QR_HMAC_SECRET,
+  maxActivePasses: config.park.maxActivePassesPerTicket,
+  timeZone: env.PARK_TZ,
   internalToken: env.INTERNAL_TOKEN,
   readiness: { postgres: () => pool.query('select 1'), redis: () => redis.ping() },
 });

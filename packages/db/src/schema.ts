@@ -20,9 +20,26 @@ import {
 export const roleEnum = pgEnum('role', ['guest', 'staff', 'kitchen', 'admin']);
 export const rideStatusEnum = pgEnum('ride_status', ['OPEN', 'PAUSED', 'CLOSED']);
 export const ticketStatusEnum = pgEnum('ticket_status', ['ACTIVE', 'USED', 'VOID']);
-export const passStatusEnum = pgEnum('pass_status', ['BOOKED', 'CALLED', 'USED', 'EXPIRED', 'CANCELLED']);
-export const orderStatusEnum = pgEnum('order_status', ['PLACED', 'PREPARING', 'READY', 'PICKED_UP', 'CANCELLED']);
-export const paymentStatusEnum = pgEnum('payment_status', ['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED']);
+export const passStatusEnum = pgEnum('pass_status', [
+  'BOOKED',
+  'CALLED',
+  'USED',
+  'EXPIRED',
+  'CANCELLED',
+]);
+export const orderStatusEnum = pgEnum('order_status', [
+  'PLACED',
+  'PREPARING',
+  'READY',
+  'PICKED_UP',
+  'CANCELLED',
+]);
+export const paymentStatusEnum = pgEnum('payment_status', [
+  'PENDING',
+  'SUCCEEDED',
+  'FAILED',
+  'REFUNDED',
+]);
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -37,6 +54,12 @@ export const users = pgTable('users', {
   displayName: text('display_name').notNull(),
   passwordHash: text('password_hash').notNull(),
   role: roleEnum('role').notNull().default('guest'),
+  /** { passWindow, rideStatus, orderReady }; null means all on. */
+  notificationPrefs: jsonb('notification_prefs').$type<{
+    passWindow: boolean;
+    rideStatus: boolean;
+    orderReady: boolean;
+  }>(),
   createdAt: createdAt(),
 });
 
@@ -52,7 +75,10 @@ export const tickets = pgTable(
     status: ticketStatusEnum('status').notNull().default('ACTIVE'),
     createdAt: createdAt(),
   },
-  (t) => [check('tickets_party_size', sql`${t.partySize} between 1 and 12`), index('tickets_user_idx').on(t.userId)],
+  (t) => [
+    check('tickets_party_size', sql`${t.partySize} between 1 and 12`),
+    index('tickets_user_idx').on(t.userId),
+  ],
 );
 
 export const familyMembers = pgTable(
@@ -210,7 +236,10 @@ export const orderItems = pgTable(
     qty: integer('qty').notNull(),
     unitCents: integer('unit_cents').notNull(),
   },
-  (t) => [check('order_items_qty', sql`${t.qty} between 1 and 20`), index('order_items_order_idx').on(t.orderId)],
+  (t) => [
+    check('order_items_qty', sql`${t.qty} between 1 and 20`),
+    index('order_items_order_idx').on(t.orderId),
+  ],
 );
 
 export const payments = pgTable('payments', {

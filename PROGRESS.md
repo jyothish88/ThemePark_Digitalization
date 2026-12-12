@@ -6,7 +6,7 @@ Source of truth: `ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md` · Prompt: `AGENT_BU
 - [x] Phase 0 Foundation (CI-on-PR check pending a GitHub repo)
 - [x] Phase 1 Data and custom world
 - [x] Phase 2 Domain services
-- [ ] Phase 3 BFF
+- [x] Phase 3 BFF
 - [ ] Phase 4 Streaming and CDC
 - [ ] Phase 5 Front end
 - [ ] Phase 6 Web runtime MFE + Ops
@@ -145,4 +145,54 @@ See Phase 2.
 - `ENFORCE_OPENING_HOURS=false` lets you order outside café hours for evening demos.
 
 ### Next
-Phase 3, first task: BFF skeleton (auth module, middleware chain, service clients).
+See Phase 3.
+
+---
+
+## Phase 3: BFF (2026-12-12)
+
+### Done
+- `services/bff`: one codebase, two deployments: **Guest BFF** :4000 (`me`, `explore`, `passes`, `dining`) and **Ops BFF** :4001 (`--mode=ops`, `ops`). All 31 guest and 14 ops endpoints from guide C3 under `/api/v1`.
+- Chain: request id + logs → helmet → CORS allow-list → JSON (raw body kept for Stripe) → JWT → signed-in check / staff RBAC → per-route rate limit, Turnstile, idempotency → validation → per-user GET cache → handler → `{code,message,traceId}` errors.
+- Auth: argon2 passwords, 15-min HS256 access JWTs, opaque one-use refresh tokens in Redis (rotation via GETDEL, logout revokes), constant-time-ish login (dummy hash for unknown emails), guests refused by the ops console, staff signup disabled.
+- Aggregators: `/explore/home` fans out to ride-svc, pass-svc, Postgres (family) and Open-Meteo (10-min Redis cache) in parallel; a failing non-critical source gives `degraded: true`, not a 500. `/ops/kpis` likewise.
+- Explore extras: family-height `canRide/cannotRide`, filters and sorts, ride descriptions, the custom SVG map, walking routes (Dijkstra on the park's walkway graph).
+- Caching: `/explore/home` 15 s per user with `X-Cache` and the `bff_cache_requests_total{cache,result}` metric; bookings, cancels and family edits drop the user's entry.
+- Idempotency: `Idempotency-Key` on `POST /passes` and `POST /dining/orders` backed by `idempotency_keys` (same key + body → stored response with `Idempotent-Replay: true`; different body → 409; 5xx not stored); hourly purge of day-old keys.
+- Payments ([ADR 006](docs/adr/006-payments-in-bff.md)): Stripe PaymentIntent (amount from dining-svc, Stripe idempotency key per order) and a signature-verified webhook recording the result via dining-svc. Off unless `STRIPE_SECRET_KEY` is set.
+- Realtime: Socket.IO at `/rt` with the Redis adapter, JWT handshake, user room on connect, staff join `ops`, `subscribe` to `ride:{id}` or `order:{id}` (ownership checked). Kafka → sockets: `waits.updated`, `notifications.out`, ride and order CDC.
+- OpenAPI 3 built from the shared Zod contracts (`/openapi.json`, Swagger UI at `/docs`); a test checks the documented and mounted routes match.
+- `packages/api-client`: typed `createGuestClient` / `createOpsClient` (openapi-typescript + openapi-fetch), regenerated with `pnpm --filter @parkpal/api-client generate`.
+- Also: migration 0003 (`users.notification_prefs`); notifier-svc skips the phone push for kinds a user turned off (inbox and socket still get it); dining-svc gained `/ops/stats` and payment record endpoints; services export their app factories for in-process BFF tests.
+
+### Gate 3 results
+| Check | Result | Where |
+|---|---|---|
+| Every protected endpoint: no token → 401 (all 41 routes, both BFFs), forged token → 401 | PASS | `bff.int.test.ts` "auth" |
+| Happy path and validation failure per endpoint | PASS: 16 integration tests across auth, me, explore, passes, dining, ops, platform | `bff.int.test.ts` |
+| **2nd `GET /explore/home` within 15 s is a cache hit** | PASS: `X-Cache: MISS` then `HIT`, identical body, `bff_cache_requests_total{cache=home,result=HIT}` ≥ 1; live: MISS → HIT | test + curl |
+| **Same `Idempotency-Key` twice on `POST /passes`** | PASS: same 201 body, `Idempotent-Replay: true`, 1 reservation row; same key + different body → 409 | test |
+| **`/docs` loads; API client compiles** | PASS: Swagger UI renders in a browser (25 guest paths); `@parkpal/api-client` builds and its test passes | browser + `pnpm build` |
+| **6 rapid logins from one IP → 6th is 429** | PASS: `401 ×5, 429` | test |
+| Degraded response when pass-svc is down | PASS: 200 with `degraded: true` | test |
+| Stripe webhook rejects a bad signature, records a good one | PASS | test |
+| Socket.IO: bad token refused; events reach the right sockets; order rooms need ownership | PASS | test |
+| Live: footfall → ride-svc → `waits.updated` → BFF → socket client | PASS: `wait.updated {thunder-loop, 21 min}` | rpk + socket.io-client |
+| Lint / build / typecheck | PASS (10 packages) | `pnpm lint && pnpm build && pnpm typecheck` |
+| Unit tests | PASS: 42 | `pnpm test` |
+| Integration tests | PASS: 52 (ride 7, pass 10, dining 12, notifier 7, bff 16) | `pnpm test:int` |
+
+### Deviations
+- Typed client uses openapi-typescript + openapi-fetch (types only, ~6 KB runtime) rather than a full code generator.
+- Signed-in and staff checks run as router-level middleware before validation, so bad input from a signed-out caller is always 401, never 400. Unknown `/api/v1` paths answer 401 to signed-out callers.
+- The login limit (5/min/IP) is shared by both BFFs (one Redis key) on purpose.
+- Notification preferences control phone pushes only; the in-app inbox and live socket still receive every notification.
+- Turnstile applies to `X-Client: web` requests; native apps rely on rate limits and per-ticket quotas (`shortcut:` noted in code).
+- ETag/304 and cursor pagination from guide C3 are not added: every list is bounded (≤ 50 orders, 24 rides, 12 slots), and the map uses `Cache-Control`.
+
+### Notes
+- Run locally: start the four services, then `pnpm --filter @parkpal/bff dev` (guest :4000) and `pnpm --filter @parkpal/bff dev:ops` (ops :4001). Docs: http://localhost:4000/docs/ and http://localhost:4001/docs/.
+- Ride and order CDC events reach sockets once Debezium is registered (Phase 4).
+
+### Next
+Phase 4, first task: topic creation script and Debezium connector registration (full envelope, no unwrap SMT).

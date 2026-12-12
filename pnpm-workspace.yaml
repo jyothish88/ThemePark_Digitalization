@@ -9,3 +9,4 @@ allowBuilds:
   esbuild: true
   argon2: false
   protobufjs: false
+  "@scarf/scarf": false

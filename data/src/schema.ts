@@ -58,7 +58,9 @@ export const MenuItem = z.object({
 
 export const Menu = z.object({
   cafeId: Slug,
-  categories: z.array(z.object({ name: z.string().min(1), items: z.array(MenuItem).min(1) })).min(1),
+  categories: z
+    .array(z.object({ name: z.string().min(1), items: z.array(MenuItem).min(1) }))
+    .min(1),
 });
 
 export const Show = z.object({
@@ -75,7 +77,10 @@ export const Walkways = z.object({
 });
 
 /** Ray-casting point-in-polygon test. */
-export function pointInPolygon([x, y]: readonly [number, number], poly: readonly (readonly [number, number])[]): boolean {
+export function pointInPolygon(
+  [x, y]: readonly [number, number],
+  poly: readonly (readonly [number, number])[],
+): boolean {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i]!;
@@ -104,22 +109,32 @@ export const ParkConfig = z
     walkways: Walkways,
   })
   .superRefine((c, ctx) => {
-    const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+    const issue = (path: (string | number)[], message: string) =>
+      ctx.addIssue({ code: 'custom', path, message });
     const zones = new Map(c.zones.map((z) => [z.id, z]));
 
     // Ids must be unique across rides, cafés, zones and shows: the SVG uses them as element ids.
     const seen = new Set<string>();
-    for (const [kind, list] of [['zones', c.zones], ['rides', c.rides], ['cafes', c.cafes], ['shows', c.shows]] as const) {
+    for (const [kind, list] of [
+      ['zones', c.zones],
+      ['rides', c.rides],
+      ['cafes', c.cafes],
+      ['shows', c.shows],
+    ] as const) {
       list.forEach((e, i) => {
         if (seen.has(e.id)) issue([kind, i, 'id'], `duplicate id "${e.id}"`);
         seen.add(e.id);
       });
     }
-    for (const [kind, list] of [['rides', c.rides], ['cafes', c.cafes]] as const) {
+    for (const [kind, list] of [
+      ['rides', c.rides],
+      ['cafes', c.cafes],
+    ] as const) {
       list.forEach((e, i) => {
         const zone = zones.get(e.zoneId);
         if (!zone) return issue([kind, i, 'zoneId'], `unknown zone "${e.zoneId}"`);
-        if (!pointInPolygon([e.x, e.y], zone.polygon)) issue([kind, i], `"${e.id}" at (${e.x},${e.y}) is outside zone "${zone.id}"`);
+        if (!pointInPolygon([e.x, e.y], zone.polygon))
+          issue([kind, i], `"${e.id}" at (${e.x},${e.y}) is outside zone "${zone.id}"`);
       });
     }
     const cafeIds = new Set(c.cafes.map((x) => x.id));
@@ -132,11 +147,13 @@ export const ParkConfig = z
       }
     });
     for (const cafe of c.cafes) {
-      if (!c.menus.some((m) => m.cafeId === cafe.id)) issue(['cafes'], `cafe "${cafe.id}" has no menu`);
+      if (!c.menus.some((m) => m.cafeId === cafe.id))
+        issue(['cafes'], `cafe "${cafe.id}" has no menu`);
     }
     const nodeIds = new Set(c.walkways.nodes.map((n) => n.id));
     c.walkways.edges.forEach(([a, b], i) => {
-      if (!nodeIds.has(a) || !nodeIds.has(b)) issue(['walkways', 'edges', i], `edge ${a}-${b} references an unknown node`);
+      if (!nodeIds.has(a) || !nodeIds.has(b))
+        issue(['walkways', 'edges', i], `edge ${a}-${b} references an unknown node`);
     });
   });
 
@@ -145,7 +162,9 @@ export type RideConfig = z.infer<typeof RideConfig>;
 export type CafeConfig = z.infer<typeof CafeConfig>;
 
 /** Reads and validates `data/park.config.json`. Works from both src/ and dist/ (both sit one level below data/). */
-export function loadParkConfig(path: string | URL = new URL('../park.config.json', import.meta.url)): ParkConfig {
+export function loadParkConfig(
+  path: string | URL = new URL('../park.config.json', import.meta.url),
+): ParkConfig {
   const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
   const result = ParkConfig.safeParse(raw);
   if (!result.success) {

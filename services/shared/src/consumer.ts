@@ -28,20 +28,37 @@ export async function runConsumer(o: ConsumerOptions): Promise<() => Promise<voi
     eachMessage: async ({ topic, partition, message }) => {
       const key = `done:${o.groupId}:${topic}:${partition}:${message.offset}`;
       const raw = message.value?.toString() ?? 'null';
-      const outcome = await processMessage(key, async () => o.handle(topic, JSON.parse(raw), message.key?.toString() ?? null), {
-        retries: o.retries ?? 3,
-        backoffMs: 200,
-        isDone: async (k) => (await o.redis.exists(k)) === 1,
-        markDone: async (k) => void (await o.redis.set(k, '1', 'EX', 7 * 24 * 3600)),
-        sendToDlq: async (error) => {
-          o.logger.error({ err: error, topic, partition, offset: message.offset }, 'message dead-lettered');
-          await producer.send({
-            topic: dlq(topic),
-            messages: [{ key: message.key, value: message.value, headers: { error: error.message.slice(0, 500), source: `${topic}/${partition}/${message.offset}` } }],
-          });
+      const outcome = await processMessage(
+        key,
+        async () => o.handle(topic, JSON.parse(raw), message.key?.toString() ?? null),
+        {
+          retries: o.retries ?? 3,
+          backoffMs: 200,
+          isDone: async (k) => (await o.redis.exists(k)) === 1,
+          markDone: async (k) => void (await o.redis.set(k, '1', 'EX', 7 * 24 * 3600)),
+          sendToDlq: async (error) => {
+            o.logger.error(
+              { err: error, topic, partition, offset: message.offset },
+              'message dead-lettered',
+            );
+            await producer.send({
+              topic: dlq(topic),
+              messages: [
+                {
+                  key: message.key,
+                  value: message.value,
+                  headers: {
+                    error: error.message.slice(0, 500),
+                    source: `${topic}/${partition}/${message.offset}`,
+                  },
+                },
+              ],
+            });
+          },
         },
-      });
-      if (outcome !== 'processed') o.logger.debug({ topic, offset: message.offset, outcome }, 'message skipped');
+      );
+      if (outcome !== 'processed')
+        o.logger.debug({ topic, offset: message.offset, outcome }, 'message skipped');
     },
   });
   return async () => {

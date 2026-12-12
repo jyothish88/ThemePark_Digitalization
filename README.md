@@ -50,6 +50,8 @@ pnpm test:int
 | pass-svc | 4102 | slots, virtual passes, scheduler |
 | dining-svc | 4103 | cafés, menus, orders |
 | notifier-svc | 4104 | notifications, push tokens |
+| Guest BFF | 4000 | public API for the app: `/api/v1`, docs at `/docs`, sockets at `/rt` |
+| Ops BFF | 4001 | staff console API (`--mode=ops`) |
 
 ## Mocks
 None yet.
@@ -62,5 +64,7 @@ None yet.
 | 5 | Polyglot persistence | `packages/db/src/schema.ts`, `packages/db/migrations/`, `packages/db/src/mongo.ts` |
 | 6 | CDC publication | `packages/db/migrations/0001_cdc_publication.sql` |
 | Custom data and map | | `data/park.config.json`, `data/map/park-map.svg` |
-| 4 | Caching | `services/pass-svc/src/slots.ts` (atomic Redis counters), `services/dining-svc/src/orders.ts` (menu cache), `services/ride-svc/src/handlers.ts` (live waits) |
+| 4 | Caching | `services/pass-svc/src/slots.ts` (atomic Redis counters), `services/dining-svc/src/orders.ts` (menu cache), `services/ride-svc/src/handlers.ts` (live waits), `services/bff/src/middleware.ts` (per-user response cache, `X-Cache`) |
+| 2 | MFE + BFF | `services/bff/src/app.ts` (one BFF module per MFE, guest/ops deployments) |
+| 3 | BFF API protocol | REST `/api/v1` + OpenAPI (`services/bff/src/openapi.ts`, `/docs`), typed client `packages/api-client`, Socket.IO `services/bff/src/realtime.ts` |
 | Other items | | Filled in as phases complete |

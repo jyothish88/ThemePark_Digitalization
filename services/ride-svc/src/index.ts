@@ -17,14 +17,24 @@ await producer.connect();
 
 const deps = { db, redis, logger, producer };
 const stopConsumer = await runConsumer({
-  kafka, redis, logger, groupId: 'ride-svc', topics: [Topics.FOOTFALL_RAW, Topics.CDC_RIDES],
+  kafka,
+  redis,
+  logger,
+  groupId: 'ride-svc',
+  topics: [Topics.FOOTFALL_RAW, Topics.CDC_RIDES],
   handle: (topic, value) =>
-    topic === Topics.FOOTFALL_RAW ? handleFootfall(deps, throughput, value) : handleRideChange(deps, value),
+    topic === Topics.FOOTFALL_RAW
+      ? handleFootfall(deps, throughput, value)
+      : handleRideChange(deps, value),
 });
 const throughput = throughputCache(db);
 
 const app = createRideApp({
-  db, redis, logger, internalToken: env.INTERNAL_TOKEN, timeZone: env.PARK_TZ,
+  db,
+  redis,
+  logger,
+  internalToken: env.INTERNAL_TOKEN,
+  timeZone: env.PARK_TZ,
   readiness: {
     postgres: () => pool.query('select 1'),
     redis: () => redis.ping(),

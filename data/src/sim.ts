@@ -3,8 +3,17 @@
  * Keypoints are park-local hours → share of peak crowd.
  */
 const CURVE: readonly (readonly [number, number])[] = [
-  [9, 0.15], [10, 0.75], [11, 0.9], [12, 0.75], [13, 0.55], [13.5, 0.6],
-  [14.5, 0.9], [16, 1], [17, 0.95], [19, 0.6], [21, 0.25],
+  [9, 0.15],
+  [10, 0.75],
+  [11, 0.9],
+  [12, 0.75],
+  [13, 0.55],
+  [13.5, 0.6],
+  [14.5, 0.9],
+  [16, 1],
+  [17, 0.95],
+  [19, 0.6],
+  [21, 0.25],
 ];
 
 /** Share of peak crowd (0..1) at a park-local hour, linearly interpolated; 0 when closed. */
@@ -25,7 +34,12 @@ export function dayFactor(isoDate: string): number {
 }
 
 /** People in the standby queue. A popular ride at peak queues about one hour of its own capacity. */
-export function queueLength(throughputPerHr: number, popularity: number, crowd: number, noise = 1): number {
+export function queueLength(
+  throughputPerHr: number,
+  popularity: number,
+  crowd: number,
+  noise = 1,
+): number {
   return Math.max(0, Math.round(throughputPerHr * popularity * crowd * noise));
 }
 

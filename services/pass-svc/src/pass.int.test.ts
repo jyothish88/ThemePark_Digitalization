@@ -1,6 +1,16 @@
 import type { AddressInfo } from 'node:net';
 import { InternalHeaders } from '@parkpal/contracts';
-import { connectMongo, createDb, disconnectMongo, ensureSlots, freshTestDatabases, loadRootEnv, schema, seedWorld, testRedisUrl } from '@parkpal/db';
+import {
+  connectMongo,
+  createDb,
+  disconnectMongo,
+  ensureSlots,
+  freshTestDatabases,
+  loadRootEnv,
+  schema,
+  seedWorld,
+  testRedisUrl,
+} from '@parkpal/db';
 import { addDays, loadParkConfig, parkTimeToUtc } from '@parkpal/park-data';
 import { createLogger, createRedis } from '@parkpal/shared';
 import { asc, eq, sql } from 'drizzle-orm';
@@ -23,26 +33,61 @@ const { db, pool } = createDb(urls.databaseUrl, 40);
 const redis = createRedis(testRedisUrl(env.redisUrl, 13));
 const logger = createLogger('pass-svc-test', 'silent');
 const config = loadParkConfig();
-const app = createPassApp({ db, redis, logger, now, qrSecret: 'q'.repeat(32), maxActivePasses: 3, timeZone: TZ, internalToken: TOKEN, readiness: {} });
+const app = createPassApp({
+  db,
+  redis,
+  logger,
+  now,
+  qrSecret: 'q'.repeat(32),
+  maxActivePasses: 3,
+  timeZone: TZ,
+  internalToken: TOKEN,
+  readiness: {},
+});
 const server = app.listen(0);
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
-const as = (userId: string, role = 'guest') => ({ [InternalHeaders.TOKEN]: TOKEN, [InternalHeaders.USER_ID]: userId, [InternalHeaders.USER_ROLE]: role });
+const as = (userId: string, role = 'guest') => ({
+  [InternalHeaders.TOKEN]: TOKEN,
+  [InternalHeaders.USER_ID]: userId,
+  [InternalHeaders.USER_ROLE]: role,
+});
 const STAFF = as('00000000-0000-4000-8000-00000000aaaa', 'staff');
 
 /** Creates `n` guests, each with a ticket for DAY, and returns their user ids. */
 async function makeGuests(n: number, prefix: string, partySize = 4) {
   const users = await db
     .insert(schema.users)
-    .values(Array.from({ length: n }, (_, i) => ({ email: `${prefix}${i}@test.park`, displayName: `${prefix}${i}`, passwordHash: 'x' })))
+    .values(
+      Array.from({ length: n }, (_, i) => ({
+        email: `${prefix}${i}@test.park`,
+        displayName: `${prefix}${i}`,
+        passwordHash: 'x',
+      })),
+    )
     .returning({ id: schema.users.id });
-  await db.insert(schema.tickets).values(users.map((u, i) => ({ userId: u.id, code: `${prefix}-${i}`, wristbandId: `wb-${prefix}-${i}`, parkDate: DAY, partySize })));
+  await db
+    .insert(schema.tickets)
+    .values(
+      users.map((u, i) => ({
+        userId: u.id,
+        code: `${prefix}-${i}`,
+        wristbandId: `wb-${prefix}-${i}`,
+        parkDate: DAY,
+        partySize,
+      })),
+    );
   return users.map((u) => u.id);
 }
 async function slotsFor(rideId: string) {
-  return db.select().from(schema.passSlots).where(eq(schema.passSlots.rideId, rideId)).orderBy(asc(schema.passSlots.windowStart));
+  return db
+    .select()
+    .from(schema.passSlots)
+    .where(eq(schema.passSlots.rideId, rideId))
+    .orderBy(asc(schema.passSlots.windowStart));
 }
-const book = (userId: string, slotId: string, partySize = 1) => request(base).post('/passes').set(as(userId)).send({ slotId, partySize });
+const book = (userId: string, slotId: string, partySize = 1) =>
+  request(base).post('/passes').set(as(userId)).send({ slotId, partySize });
 
 beforeAll(async () => {
   await connectMongo(urls.mongoUrl);
@@ -58,7 +103,10 @@ afterAll(async () => {
 describe('Gate 2: concurrent booking', () => {
   it('200 parallel bookings on a 50-seat window: exactly 50 succeed', async () => {
     const [slot] = await slotsFor('sky-drop');
-    await db.update(schema.passSlots).set({ capacity: 50 }).where(eq(schema.passSlots.id, slot!.id));
+    await db
+      .update(schema.passSlots)
+      .set({ capacity: 50 })
+      .where(eq(schema.passSlots.id, slot!.id));
     const guests = await makeGuests(200, 'rush');
 
     const results = await Promise.all(guests.map((g) => book(g, slot!.id)));
@@ -67,9 +115,16 @@ describe('Gate 2: concurrent booking', () => {
     expect(ok).toHaveLength(50);
     expect(full).toHaveLength(150);
 
-    const [after] = await db.select().from(schema.passSlots).where(eq(schema.passSlots.id, slot!.id));
+    const [after] = await db
+      .select()
+      .from(schema.passSlots)
+      .where(eq(schema.passSlots.id, slot!.id));
     expect(after!.booked).toBe(50);
-    const [{ n }] = (await db.execute<{ n: number }>(sql`select count(*)::int as n from reservations where slot_id = ${slot!.id}`)).rows as [{ n: number }];
+    const [{ n }] = (
+      await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from reservations where slot_id = ${slot!.id}`,
+      )
+    ).rows as [{ n: number }];
     expect(n).toBe(50);
     expect(await redis.get(slotKey(slot!.id))).toBe('0');
   });
@@ -78,7 +133,14 @@ describe('Gate 2: concurrent booking', () => {
 describe('booking rules', () => {
   it('limits a ticket to 3 active passes, even when requests race', async () => {
     const [g] = await makeGuests(1, 'limit');
-    const rides = ['thunder-loop', 'canyon-runner', 'temple-quest', 'rapids-rush', 'dragon-flight', 'wizard-tower'];
+    const rides = [
+      'thunder-loop',
+      'canyon-runner',
+      'temple-quest',
+      'rapids-rush',
+      'dragon-flight',
+      'wizard-tower',
+    ];
     const slotIds = await Promise.all(rides.map(async (r) => (await slotsFor(r))[3]!.id));
     const results = await Promise.all(slotIds.map((id) => book(g!, id)));
     expect(results.filter((r) => r.status === 201)).toHaveLength(3);
@@ -94,27 +156,39 @@ describe('booking rules', () => {
     expect(dup.status).toBe(409);
     expect(dup.body.code).toBe('CONFLICT');
     // The rejected booking must not leak a seat.
-    const slots = (await request(base).get('/slots').query({ rideId: 'log-flume', date: DAY }).set(as(g!))).body;
+    const slots = (
+      await request(base).get('/slots').query({ rideId: 'log-flume', date: DAY }).set(as(g!))
+    ).body;
     expect(slots[1].remaining).toBe(left === null ? s2!.capacity : Number(left));
   });
 
   it('checks ticket ownership and party size', async () => {
     const [slot] = await slotsFor('tidal-wave');
-    const noTicket = await request(base).post('/passes').set(as('00000000-0000-4000-8000-000000000999')).send({ slotId: slot!.id, partySize: 1 });
+    const noTicket = await request(base)
+      .post('/passes')
+      .set(as('00000000-0000-4000-8000-000000000999'))
+      .send({ slotId: slot!.id, partySize: 1 });
     expect(noTicket.status).toBe(403);
     const [g] = await makeGuests(1, 'party', 2);
     expect((await book(g!, slot!.id, 3)).status).toBe(400);
-    expect((await request(base).post('/passes').set(STAFF).send({ slotId: slot!.id, partySize: 1 })).status).toBe(403);
+    expect(
+      (await request(base).post('/passes').set(STAFF).send({ slotId: slot!.id, partySize: 1 }))
+        .status,
+    ).toBe(403);
   });
 
   it('cancels a pass and restores the seats', async () => {
     const [g] = await makeGuests(1, 'cancel');
     const [slot] = await slotsFor('magic-teacups');
     const pass = (await book(g!, slot!.id, 3)).body;
-    const before = (await db.select().from(schema.passSlots).where(eq(schema.passSlots.id, slot!.id)))[0]!;
+    const before = (
+      await db.select().from(schema.passSlots).where(eq(schema.passSlots.id, slot!.id))
+    )[0]!;
     expect(before.booked).toBe(3);
     expect((await request(base).delete(`/passes/${pass.id}`).set(as(g!))).status).toBe(204);
-    const after = (await db.select().from(schema.passSlots).where(eq(schema.passSlots.id, slot!.id)))[0]!;
+    const after = (
+      await db.select().from(schema.passSlots).where(eq(schema.passSlots.id, slot!.id))
+    )[0]!;
     expect(after.booked).toBe(0);
     expect(Number(await redis.get(slotKey(slot!.id)))).toBe(slot!.capacity);
     expect((await request(base).delete(`/passes/${pass.id}`).set(as(g!))).status).toBe(409);
@@ -138,11 +212,17 @@ describe('scheduler and rain pause', () => {
     const first = (await book(g!, slots[0]!.id)).body; // 09:00-10:00
     clock = parkTimeToUtc(DAY, '08:52', TZ);
     expect((await schedulerTick(db, clock)).called).toBeGreaterThanOrEqual(1);
-    const [r1] = await db.select().from(schema.reservations).where(eq(schema.reservations.id, first.id));
+    const [r1] = await db
+      .select()
+      .from(schema.reservations)
+      .where(eq(schema.reservations.id, first.id));
     expect(r1!.status).toBe('CALLED');
     clock = parkTimeToUtc(DAY, '10:01', TZ);
     await schedulerTick(db, clock);
-    const [r2] = await db.select().from(schema.reservations).where(eq(schema.reservations.id, first.id));
+    const [r2] = await db
+      .select()
+      .from(schema.reservations)
+      .where(eq(schema.reservations.id, first.id));
     expect(r2!.status).toBe('EXPIRED');
     clock = parkTimeToUtc(DAY, '08:00', TZ);
   });
@@ -153,11 +233,27 @@ describe('scheduler and rain pause', () => {
     const pass = (await book(g!, slots[0]!.id, 2)).body; // 09:00-10:00
     clock = parkTimeToUtc(DAY, '09:20', TZ);
     const row = { id: 'aqua-twister', name: 'Aqua Twister', status_reason: 'rain' };
-    const moved = await handleRidePaused({ db, redis, logger, now }, { before: { ...row, status: 'OPEN' }, after: { ...row, status: 'PAUSED' }, op: 'u', source: { lsn: 1, ts_ms: 0 } });
+    const moved = await handleRidePaused(
+      { db, redis, logger, now },
+      {
+        before: { ...row, status: 'OPEN' },
+        after: { ...row, status: 'PAUSED' },
+        op: 'u',
+        source: { lsn: 1, ts_ms: 0 },
+      },
+    );
     expect(moved).toBe(1);
-    const [r] = await db.select().from(schema.reservations).where(eq(schema.reservations.id, pass.id));
+    const [r] = await db
+      .select()
+      .from(schema.reservations)
+      .where(eq(schema.reservations.id, pass.id));
     expect(r!.slotId).toBe(slots[1]!.id);
-    const [old, next] = await Promise.all([slots[0]!, slots[1]!].map(async (s) => (await db.select().from(schema.passSlots).where(eq(schema.passSlots.id, s.id)))[0]!));
+    const [old, next] = await Promise.all(
+      [slots[0]!, slots[1]!].map(
+        async (s) =>
+          (await db.select().from(schema.passSlots).where(eq(schema.passSlots.id, s.id)))[0]!,
+      ),
+    );
     expect(old!.booked).toBe(0);
     expect(next!.booked).toBe(2);
     clock = parkTimeToUtc(DAY, '08:00', TZ);
@@ -167,9 +263,15 @@ describe('scheduler and rain pause', () => {
 describe('ops', () => {
   it('refuses to cut capacity below what is booked', async () => {
     const [slot] = await slotsFor('sky-drop');
-    const res = await request(base).put(`/slots/${slot!.id}/capacity`).set(STAFF).send({ capacity: 10 });
+    const res = await request(base)
+      .put(`/slots/${slot!.id}/capacity`)
+      .set(STAFF)
+      .send({ capacity: 10 });
     expect(res.status).toBe(409);
-    expect((await request(base).put(`/slots/${slot!.id}/capacity`).set(STAFF).send({ capacity: 60 })).status).toBe(200);
+    expect(
+      (await request(base).put(`/slots/${slot!.id}/capacity`).set(STAFF).send({ capacity: 60 }))
+        .status,
+    ).toBe(200);
     expect(await redis.get(slotKey(slot!.id))).toBe('10');
   });
 
@@ -177,7 +279,11 @@ describe('ops', () => {
     const next = addDays(DAY, 1);
     expect(await ensureSlots(db, config, next, TZ)).toBe(288);
     await ensureSlots(db, config, next, TZ);
-    const [{ n }] = (await db.execute<{ n: number }>(sql`select count(*)::int as n from pass_slots where window_start >= ${parkTimeToUtc(next, '00:00', TZ)}`)).rows as [{ n: number }];
+    const [{ n }] = (
+      await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from pass_slots where window_start >= ${parkTimeToUtc(next, '00:00', TZ)}`,
+      )
+    ).rows as [{ n: number }];
     expect(n).toBe(288);
   });
 });

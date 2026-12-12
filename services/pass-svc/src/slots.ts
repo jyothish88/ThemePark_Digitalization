@@ -23,7 +23,13 @@ if redis.call('EXISTS', KEYS[1]) == 1 then return redis.call('INCRBY', KEYS[1], 
 return -1
 `;
 
-export async function reserveSeats(redis: Redis, slotId: string, remainingInDb: number, seats: number, expiresAt: Date): Promise<number> {
+export async function reserveSeats(
+  redis: Redis,
+  slotId: string,
+  remainingInDb: number,
+  seats: number,
+  expiresAt: Date,
+): Promise<number> {
   // Keep the counter a day past the window so late cancellations still reconcile.
   const pxat = expiresAt.getTime() + 86_400_000;
   return Number(await redis.eval(RESERVE, 1, slotKey(slotId), remainingInDb, seats, pxat));
@@ -34,8 +40,13 @@ export async function releaseSeats(redis: Redis, slotId: string, seats: number):
 }
 
 /** Seats left: the Redis counter if present, else what the database says. */
-export async function remainingFor(redis: Redis, slots: { id: string; capacity: number; booked: number }[]) {
+export async function remainingFor(
+  redis: Redis,
+  slots: { id: string; capacity: number; booked: number }[],
+) {
   if (!slots.length) return [];
   const live = await redis.mget(slots.map((s) => slotKey(s.id)));
-  return slots.map((s, i) => (live[i] !== null ? Math.max(0, Number(live[i])) : s.capacity - s.booked));
+  return slots.map((s, i) =>
+    live[i] !== null ? Math.max(0, Number(live[i])) : s.capacity - s.booked,
+  );
 }

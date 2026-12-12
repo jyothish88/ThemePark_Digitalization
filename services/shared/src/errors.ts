@@ -31,8 +31,16 @@ export function toApiError(err: unknown, traceId?: string): { status: number; bo
   if (err instanceof AppError) {
     return {
       status: err.status,
-      body: { code: err.code, message: err.message, traceId, ...(err.details !== undefined && { details: err.details }) },
+      body: {
+        code: err.code,
+        message: err.message,
+        traceId,
+        ...(err.details !== undefined && { details: err.details }),
+      },
     };
   }
-  return { status: 500, body: { code: ErrorCodes.INTERNAL, message: 'Something went wrong', traceId } };
+  return {
+    status: 500,
+    body: { code: ErrorCodes.INTERNAL, message: 'Something went wrong', traceId },
+  };
 }

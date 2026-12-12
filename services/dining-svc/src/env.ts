@@ -9,8 +9,15 @@ export const DiningEnv = BaseEnv.extend({
   QR_HMAC_SECRET: z.string().min(32),
   PARK_TZ: z.string().default('Asia/Kolkata'),
   /** Set false for evening demos; true in production. */
-  ENFORCE_OPENING_HOURS: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  ENFORCE_OPENING_HOURS: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
 });
 
 export const readEnv = () =>
-  loadEnv(DiningEnv, { ...process.env, SERVICE_NAME: 'dining-svc', PORT: process.env.DINING_SVC_PORT ?? process.env.PORT });
+  loadEnv(DiningEnv, {
+    ...process.env,
+    SERVICE_NAME: 'dining-svc',
+    PORT: process.env.DINING_SVC_PORT ?? process.env.PORT,
+  });

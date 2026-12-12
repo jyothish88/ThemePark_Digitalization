@@ -12,4 +12,8 @@ export const NotifierEnv = BaseEnv.extend({
 });
 
 export const readEnv = () =>
-  loadEnv(NotifierEnv, { ...process.env, SERVICE_NAME: 'notifier-svc', PORT: process.env.NOTIFIER_SVC_PORT ?? process.env.PORT });
+  loadEnv(NotifierEnv, {
+    ...process.env,
+    SERVICE_NAME: 'notifier-svc',
+    PORT: process.env.NOTIFIER_SVC_PORT ?? process.env.PORT,
+  });

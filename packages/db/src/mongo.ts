@@ -9,7 +9,10 @@ const footfallSchema = new Schema(
     queueCount: { type: Number, required: true, min: 0 },
     entries: { type: Number, required: true, min: 0 },
   },
-  { timeseries: { timeField: 'ts', metaField: 'rideId', granularity: 'minutes' }, versionKey: false },
+  {
+    timeseries: { timeField: 'ts', metaField: 'rideId', granularity: 'minutes' },
+    versionKey: false,
+  },
 );
 
 const waitHistorySchema = new Schema(
@@ -18,7 +21,10 @@ const waitHistorySchema = new Schema(
     rideId: { type: String, required: true },
     waitMin: { type: Number, required: true, min: 0 },
   },
-  { timeseries: { timeField: 'ts', metaField: 'rideId', granularity: 'minutes' }, versionKey: false },
+  {
+    timeseries: { timeField: 'ts', metaField: 'rideId', granularity: 'minutes' },
+    versionKey: false,
+  },
 );
 
 const rideStatusHistorySchema = new Schema(
@@ -72,7 +78,11 @@ notificationSchema.index({ userId: 1, createdAt: -1 });
 
 export const Footfall = mongoose.model('Footfall', footfallSchema, 'footfall');
 export const WaitHistory = mongoose.model('WaitHistory', waitHistorySchema, 'wait_history');
-export const RideStatusHistory = mongoose.model('RideStatusHistory', rideStatusHistorySchema, 'ride_status_history');
+export const RideStatusHistory = mongoose.model(
+  'RideStatusHistory',
+  rideStatusHistorySchema,
+  'ride_status_history',
+);
 export const MenuDoc = mongoose.model('Menu', menuSchema, 'menus');
 export const NotificationDoc = mongoose.model('Notification', notificationSchema, 'notifications');
 

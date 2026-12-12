@@ -14,7 +14,9 @@ export const DbEnv = z.object({
 export function readDbEnv() {
   const r = DbEnv.safeParse(process.env);
   if (!r.success) {
-    console.error(`Invalid environment:\n${r.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n')}`);
+    console.error(
+      `Invalid environment:\n${r.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n')}`,
+    );
     process.exit(1);
   }
   return r.data;

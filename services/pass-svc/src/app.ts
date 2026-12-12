@@ -28,10 +28,19 @@ export function createPassApp(d: PassAppDeps) {
         const day = q.date ?? parkToday(d.timeZone, d.now());
         const from = parkTimeToUtc(day, '00:00', d.timeZone);
         const to = parkTimeToUtc(addDays(day, 1), '00:00', d.timeZone);
-        const rows = await d.db.select().from(s).where(and(eq(s.rideId, q.rideId), gte(s.windowStart, from), lt(s.windowStart, to))).orderBy(asc(s.windowStart));
+        const rows = await d.db
+          .select()
+          .from(s)
+          .where(and(eq(s.rideId, q.rideId), gte(s.windowStart, from), lt(s.windowStart, to)))
+          .orderBy(asc(s.windowStart));
         const left = await remainingFor(d.redis, rows);
         const out: Slot[] = rows.map((row, i) => ({
-          id: row.id, rideId: row.rideId, windowStart: row.windowStart.toISOString(), windowEnd: row.windowEnd.toISOString(), capacity: row.capacity, remaining: left[i]!,
+          id: row.id,
+          rideId: row.rideId,
+          windowStart: row.windowStart.toISOString(),
+          windowEnd: row.windowEnd.toISOString(),
+          capacity: row.capacity,
+          remaining: left[i]!,
         }));
         res.json(out);
       });
@@ -48,7 +57,13 @@ export function createPassApp(d: PassAppDeps) {
           .where(and(eq(t.userId, user.id), gte(s.windowEnd, since)))
           .orderBy(asc(s.windowStart), desc(r.createdAt));
         const out: Pass[] = rows.map((x) => ({
-          id: x.r.id, rideId: x.r.rideId, rideName: x.rideName, windowStart: x.s.windowStart.toISOString(), windowEnd: x.s.windowEnd.toISOString(), partySize: x.r.partySize, status: x.r.status,
+          id: x.r.id,
+          rideId: x.r.rideId,
+          rideName: x.rideName,
+          windowStart: x.s.windowStart.toISOString(),
+          windowEnd: x.s.windowEnd.toISOString(),
+          partySize: x.r.partySize,
+          status: x.r.status,
         }));
         res.json(out);
       });
@@ -80,10 +95,14 @@ export function createPassApp(d: PassAppDeps) {
       app.put('/slots/:id/capacity', async (req, res) => {
         requireUser(req, 'staff', 'admin');
         const id = validate(z.uuid(), req.params.id);
-        const { capacity } = validate(z.object({ capacity: z.number().int().min(0).max(5000) }), req.body);
+        const { capacity } = validate(
+          z.object({ capacity: z.number().int().min(0).max(5000) }),
+          req.body,
+        );
         const [before] = await d.db.select().from(s).where(eq(s.id, id));
         if (!before) throw new AppError(ErrorCodes.NOT_FOUND, 'Slot not found');
-        if (capacity < before.booked) throw new AppError(ErrorCodes.CONFLICT, `${before.booked} seats are already booked`);
+        if (capacity < before.booked)
+          throw new AppError(ErrorCodes.CONFLICT, `${before.booked} seats are already booked`);
         await d.db.update(s).set({ capacity }).where(eq(s.id, id));
         await releaseSeats(d.redis, id, capacity - before.capacity);
         res.json({ id, capacity, booked: before.booked });
@@ -93,9 +112,18 @@ export function createPassApp(d: PassAppDeps) {
         requireUser(req, 'staff', 'admin');
         const { rideId } = validate(z.object({ rideId: Id }), req.body);
         const now = d.now();
-        const [next] = await d.db.select({ id: s.id }).from(s).where(and(eq(s.rideId, rideId), gte(s.windowEnd, now))).orderBy(asc(s.windowStart)).limit(1);
+        const [next] = await d.db
+          .select({ id: s.id })
+          .from(s)
+          .where(and(eq(s.rideId, rideId), gte(s.windowEnd, now)))
+          .orderBy(asc(s.windowStart))
+          .limit(1);
         if (!next) return void res.json({ called: 0 });
-        const called = await d.db.update(r).set({ status: 'CALLED' }).where(and(eq(r.slotId, next.id), inArray(r.status, ['BOOKED']))).returning({ id: r.id });
+        const called = await d.db
+          .update(r)
+          .set({ status: 'CALLED' })
+          .where(and(eq(r.slotId, next.id), inArray(r.status, ['BOOKED'])))
+          .returning({ id: r.id });
         res.json({ called: called.length, slotId: next.id });
       });
 
@@ -103,9 +131,18 @@ export function createPassApp(d: PassAppDeps) {
         requireUser(req, 'staff', 'admin');
         const day = parkToday(d.timeZone, d.now());
         const rows = await d.db
-          .select({ rideId: s.rideId, capacity: sql<number>`sum(${s.capacity})::int`, booked: sql<number>`sum(${s.booked})::int` })
+          .select({
+            rideId: s.rideId,
+            capacity: sql<number>`sum(${s.capacity})::int`,
+            booked: sql<number>`sum(${s.booked})::int`,
+          })
           .from(s)
-          .where(and(gte(s.windowStart, parkTimeToUtc(day, '00:00', d.timeZone)), lt(s.windowStart, parkTimeToUtc(addDays(day, 1), '00:00', d.timeZone))))
+          .where(
+            and(
+              gte(s.windowStart, parkTimeToUtc(day, '00:00', d.timeZone)),
+              lt(s.windowStart, parkTimeToUtc(addDays(day, 1), '00:00', d.timeZone)),
+            ),
+          )
           .groupBy(s.rideId);
         res.json(rows);
       });

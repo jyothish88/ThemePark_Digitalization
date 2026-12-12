@@ -25,14 +25,20 @@ export function createNotifierApp(d: NotifierAppDeps) {
     routes: (app) => {
       app.get('/notifications', async (req, res) => {
         const user = requireUser(req);
-        const rows = await NotificationDoc.find({ userId: user.id }).sort({ createdAt: -1 }).limit(50).lean();
+        const rows = await NotificationDoc.find({ userId: user.id })
+          .sort({ createdAt: -1 })
+          .limit(50)
+          .lean();
         res.json(rows.map(({ _id, ...n }) => ({ ...n, id: _id })));
       });
 
       app.post('/notifications/read', async (req, res) => {
         const user = requireUser(req);
         const { ids } = validate(z.object({ ids: z.array(z.uuid()).min(1).max(100) }), req.body);
-        const r = await NotificationDoc.updateMany({ _id: { $in: ids }, userId: user.id, readAt: null }, { $set: { readAt: new Date() } });
+        const r = await NotificationDoc.updateMany(
+          { _id: { $in: ids }, userId: user.id, readAt: null },
+          { $set: { readAt: new Date() } },
+        );
         res.json({ updated: r.modifiedCount });
       });
 
@@ -43,7 +49,10 @@ export function createNotifierApp(d: NotifierAppDeps) {
         await d.db
           .insert(schema.pushTokens)
           .values({ token: body.token, userId: user.id, platform: body.platform })
-          .onConflictDoUpdate({ target: schema.pushTokens.token, set: { userId: user.id, platform: body.platform, updatedAt: sql`now()` } });
+          .onConflictDoUpdate({
+            target: schema.pushTokens.token,
+            set: { userId: user.id, platform: body.platform, updatedAt: sql`now()` },
+          });
         res.status(204).end();
       });
     },

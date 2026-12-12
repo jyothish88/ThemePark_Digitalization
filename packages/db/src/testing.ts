@@ -13,7 +13,11 @@ export function withDatabase(url: string, name: string): string {
  * Integration tests get their own databases (`<name>` in Postgres and Mongo), recreated from scratch and migrated.
  * Dev data in `parkpal` is never touched.
  */
-export async function freshTestDatabases(databaseUrl: string, mongoUrl: string, name = 'parkpal_test') {
+export async function freshTestDatabases(
+  databaseUrl: string,
+  mongoUrl: string,
+  name = 'parkpal_test',
+) {
   if (!/^[a-z_]+$/.test(name)) throw new Error('test database name must be [a-z_]+');
   const admin = new pg.Client({ connectionString: databaseUrl });
   await admin.connect();
@@ -42,11 +46,19 @@ export function loadRootEnv() {
   }
   const need = (k: string) => {
     const v = process.env[k];
-    if (!v) throw new Error(`${k} is not set: run \`pnpm env:gen\` and start the infra with \`pnpm infra:up\``);
+    if (!v)
+      throw new Error(
+        `${k} is not set: run \`pnpm env:gen\` and start the infra with \`pnpm infra:up\``,
+      );
     return v;
   };
-  return { databaseUrl: need('DATABASE_URL'), mongoUrl: need('MONGO_URL'), redisUrl: need('REDIS_URL') };
+  return {
+    databaseUrl: need('DATABASE_URL'),
+    mongoUrl: need('MONGO_URL'),
+    redisUrl: need('REDIS_URL'),
+  };
 }
 
 /** Redis URL pointing at a numbered database reserved for tests. */
-export const testRedisUrl = (redisUrl: string, dbIndex: number) => `${redisUrl.replace(/\/\d+$/, '')}/${dbIndex}`;
+export const testRedisUrl = (redisUrl: string, dbIndex: number) =>
+  `${redisUrl.replace(/\/\d+$/, '')}/${dbIndex}`;

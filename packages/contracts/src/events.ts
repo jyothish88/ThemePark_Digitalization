@@ -57,12 +57,26 @@ export const cdcEnvelope = <T extends z.ZodType>(row: T) =>
     source: z.looseObject({ lsn: z.number().nullable().optional(), ts_ms: z.number() }),
   });
 
-export const CdcRideRow = z.looseObject({ id: z.string(), name: z.string(), status: RideStatus, status_reason: z.string().nullable().optional() });
+export const CdcRideRow = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  status: RideStatus,
+  status_reason: z.string().nullable().optional(),
+});
 export const CdcReservationRow = z.looseObject({
-  id: z.string(), ticket_id: z.string(), slot_id: z.string(), ride_id: z.string(), status: PassStatus, party_size: z.number(),
+  id: z.string(),
+  ticket_id: z.string(),
+  slot_id: z.string(),
+  ride_id: z.string(),
+  status: PassStatus,
+  party_size: z.number(),
 });
 export const CdcOrderRow = z.looseObject({
-  id: z.string(), user_id: z.string(), cafe_id: z.string(), status: OrderStatus, pickup_window: z.number().nullable().optional(),
+  id: z.string(),
+  user_id: z.string(),
+  cafe_id: z.string(),
+  status: OrderStatus,
+  pickup_window: z.number().nullable().optional(),
 });
 export const RideChange = cdcEnvelope(CdcRideRow);
 export const ReservationChange = cdcEnvelope(CdcReservationRow);
@@ -71,7 +85,13 @@ export type RideChange = z.infer<typeof RideChange>;
 export type ReservationChange = z.infer<typeof ReservationChange>;
 export type OrderChange = z.infer<typeof OrderChange>;
 
-export const NotificationType = z.enum(['RIDE_PAUSED', 'RIDE_REOPENED', 'PASS_WINDOW_OPEN', 'PASS_EXTENDED', 'ORDER_READY']);
+export const NotificationType = z.enum([
+  'RIDE_PAUSED',
+  'RIDE_REOPENED',
+  'PASS_WINDOW_OPEN',
+  'PASS_EXTENDED',
+  'ORDER_READY',
+]);
 export const NotificationMessage = z.object({
   id: Uuid,
   userId: Uuid,
@@ -83,5 +103,10 @@ export const NotificationMessage = z.object({
 });
 export type NotificationMessage = z.infer<typeof NotificationMessage>;
 
-export const WaitUpdate = z.object({ rideId: Id, waitMin: z.number().int().min(0), queueCount: z.number().int().min(0), ts: IsoDateTime });
+export const WaitUpdate = z.object({
+  rideId: Id,
+  waitMin: z.number().int().min(0),
+  queueCount: z.number().int().min(0),
+  ts: IsoDateTime,
+});
 export type WaitUpdate = z.infer<typeof WaitUpdate>;

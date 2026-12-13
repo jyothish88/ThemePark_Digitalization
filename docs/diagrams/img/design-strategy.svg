@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<style>
+.h{font-size:26px;font-weight:700;fill:#0f172a}.p{font-size:20px;fill:#475569}
+.n{font-size:28px;font-weight:800;fill:#fff;text-anchor:middle}
+.sec{font-size:22px;font-weight:700;fill:#334155;letter-spacing:2px}
+</style>
+<rect width="1920" height="1080" fill="#fff"/>
+<text x="60" y="80" font-size="44" font-weight="800" fill="#0f172a">ParkPal — Design strategy &amp; key features</text>
+<text x="60" y="118" font-size="22" fill="#64748b">One app for Android, iOS and web · own park: 24 rides, 5 zones, 9 cafés, custom SVG map</text>
+
+<text class="sec" x="60" y="185">DESIGN STRATEGY</text>
+<g>
+<rect x="60" y="210" width="860" height="180" rx="18" fill="#eef2ff"/><circle cx="115" cy="265" r="30" fill="#6366f1"/><text class="n" x="115" y="275">1</text>
+<text class="h" x="165" y="262">Built per audience</text>
+<text class="p" x="165" y="300">Guests and staff get their own front ends and their</text>
+<text class="p" x="165" y="328">own BFF. Each gets only the API it needs: the guest</text>
+<text class="p" x="165" y="356">BFF has no ops routes.</text>
+
+<rect x="60" y="410" width="860" height="180" rx="18" fill="#f5f3ff"/><circle cx="115" cy="465" r="30" fill="#8b5cf6"/><text class="n" x="115" y="475">2</text>
+<text class="h" x="165" y="462">Independent micro frontends</text>
+<text class="p" x="165" y="500">Waits, Passes, Dining and Ops are built and deployed</text>
+<text class="p" x="165" y="528">separately. One failing never blanks the whole app.</text>
+
+<rect x="60" y="610" width="860" height="180" rx="18" fill="#fff1f2"/><circle cx="115" cy="665" r="30" fill="#f43f5e"/><text class="n" x="115" y="675">3</text>
+<text class="h" x="165" y="662">Event-driven by default</text>
+<text class="p" x="165" y="700">Every state change is an event on Kafka. Postgres</text>
+<text class="p" x="165" y="728">changes flow out by CDC (Debezium): one source of</text>
+<text class="p" x="165" y="756">truth, no double writes.</text>
+
+<rect x="60" y="810" width="860" height="180" rx="18" fill="#e0f2fe"/><circle cx="115" cy="865" r="30" fill="#0ea5e9"/><text class="n" x="115" y="875">4</text>
+<text class="h" x="165" y="862">Right store per data, cache in front</text>
+<text class="p" x="165" y="900">Postgres for bookings that must never oversell,</text>
+<text class="p" x="165" y="928">MongoDB for menus and time series, Redis for</text>
+<text class="p" x="165" y="956">anything read thousands of times a second.</text>
+</g>
+
+<text class="sec" x="1000" y="185">KEY FEATURES</text>
+<g>
+<rect x="1000" y="210" width="860" height="180" rx="18" fill="#dbeafe"/>
+<text font-size="44" x="1035" y="290">🗺️</text><text class="h" x="1115" y="262">Explore · live waits</text>
+<text class="p" x="1115" y="300">Custom park map with wait times that update by</text>
+<text class="p" x="1115" y="328">themselves. Height filter hides rides your</text>
+<text class="p" x="1115" y="356">family can't take.</text>
+
+<rect x="1000" y="410" width="860" height="180" rx="18" fill="#ede9fe"/>
+<text font-size="44" x="1035" y="490">🎟️</text><text class="h" x="1115" y="462">Virtual passes</text>
+<text class="p" x="1115" y="500">Pick a 30-minute return window, get a signed QR</text>
+<text class="p" x="1115" y="528">pass and a reminder. Rain pause extends the pass</text>
+<text class="p" x="1115" y="556">automatically.</text>
+
+<rect x="1000" y="610" width="860" height="180" rx="18" fill="#fef3c7"/>
+<text font-size="44" x="1035" y="690">🍔</text><text class="h" x="1115" y="662">Food pickup</text>
+<text class="p" x="1115" y="700">Order from 9 cafés and track Placed → Cooking →</text>
+<text class="p" x="1115" y="728">Ready. A push tells you the moment your tray is</text>
+<text class="p" x="1115" y="756">waiting.</text>
+
+<rect x="1000" y="810" width="860" height="180" rx="18" fill="#dcfce7"/>
+<text font-size="44" x="1035" y="890">🛠️</text><text class="h" x="1115" y="862">Ops console</text>
+<text class="p" x="1115" y="900">Crowd heatmap, pause and reopen rides, manage</text>
+<text class="p" x="1115" y="928">pass capacity, and a live kitchen order board</text>
+<text class="p" x="1115" y="956">for staff.</text>
+</g>
+<text x="60" y="1045" font-size="18" fill="#94a3b8">Every key decision is recorded as an ADR in docs/adr</text>
+</svg>

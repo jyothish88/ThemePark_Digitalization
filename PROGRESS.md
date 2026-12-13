@@ -12,7 +12,7 @@ Source of truth: `ARCHITECTURE_AND_IMPLEMENTATION_GUIDE.md` · Prompt: `AGENT_BU
 - [ ] Phase 6 Web runtime MFE + Ops
 - [ ] Phase 7 Observability and load
 - [ ] Phase 8 Hardening
-- [ ] Phase 9 Presentation assets
+- [~] Phase 9 Presentation assets (assets done; dry run and video pending)
 - [ ] Phase 10 (optional) AI planner
 
 ---
@@ -366,3 +366,20 @@ Grafana screenshots, then Phase 8.
 
 ### Next
 Phase 9: presentation assets (diagrams, Helm charts with HPA/KEDA/PDB, demo script, dry run from a clean clone).
+
+## Phase 9: Presentation assets (in progress)
+
+### Done
+- Diagrams in `docs/diagrams/` (Mermaid, rendered by GitHub): system architecture, MFE + BFF, CDC sequence, deployment and multi-region scaling, legacy turnstile integration (component + sequence).
+- Helm chart `infra/k8s/helm/parkpal/`: one Deployment, Service and PodDisruptionBudget per service; HPA for ops tiers; KEDA ScaledObjects on Kafka lag for consumers; KEDA cron pre-scale at 08:30 opening and 12:30 lunch for the guest BFF, pass-svc and dining-svc. Evidence only, not deployed.
+- `docs/DEMO_SCRIPT.md`: 5-minute run covering requirements 1–10, with stage commands and fallbacks; labels checked against the UI.
+- Slide deck in Canva (13 slides): https://www.canva.com/d/rL0A-q2UAHzpMRk
+- Mobile fixes found while testing: idempotency keys without Web Crypto (Hermes), sped-up simulator clock skips the closed night, "My passes" action at the pass limit.
+
+### Not yet verified
+- Helm chart not rendered (`helm template`): Helm isn't installed here.
+- Mermaid diagrams not render-checked; check them on GitHub after pushing.
+
+### Pending for Gate 9
+- Dry run from a clean clone (`git clone` → `pnpm setup` → stack → demo script), twice, timed.
+- Record the fallback video.

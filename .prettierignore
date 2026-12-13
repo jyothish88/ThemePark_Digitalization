@@ -1,3 +1,4 @@
 pnpm-lock.yaml
 *.md
 infra/grafana/dashboards
+infra/k8s/helm/*/templates/

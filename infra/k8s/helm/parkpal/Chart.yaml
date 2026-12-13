@@ -1,0 +1,6 @@
+apiVersion: v2
+name: parkpal
+description: ParkPal backend (BFFs and domain services). Presentation evidence for requirement 9; not deployed.
+type: application
+version: 0.1.0
+appVersion: '1.0.0'

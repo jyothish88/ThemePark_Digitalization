@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker>
+<style>
+.g{fill:#f8fafc;stroke:#cbd5e1;stroke-width:2;rx:18}
+.gl{font-size:22px;font-weight:700;fill:#334155;letter-spacing:1px}
+.b{stroke-width:2;rx:12}
+.t{font-size:22px;font-weight:600;fill:#0f172a;text-anchor:middle}
+.s{font-size:17px;fill:#475569;text-anchor:middle}
+.l{stroke:#475569;stroke-width:2.5;fill:none;marker-end:url(#a)}
+.d{stroke-dasharray:8 6}
+.e{font-size:16px;fill:#334155;font-style:italic}
+</style>
+</defs>
+<rect width="1920" height="1080" fill="#fff"/>
+<text x="60" y="68" font-size="40" font-weight="800" fill="#0f172a">ParkPal — System architecture</text>
+<text x="60" y="102" font-size="20" fill="#64748b">Live ride queues · virtual passes · food pickup · ops console</text>
+
+<!-- Clients -->
+<rect class="g" x="40" y="140" width="300" height="560"/><text class="gl" x="60" y="175">CLIENTS</text>
+<rect class="b" x="65" y="215" width="250" height="140" fill="#dbeafe" stroke="#3b82f6"/>
+<text class="t" x="190" y="265">Expo app</text><text class="s" x="190" y="295">React Native</text><text class="s" x="190" y="320">Android · iOS · Web</text>
+<rect class="b" x="65" y="470" width="250" height="140" fill="#dbeafe" stroke="#3b82f6"/>
+<text class="t" x="190" y="520">Web host</text><text class="s" x="190" y="550">Module Federation 2</text><text class="s" x="190" y="575">guest + ops web</text>
+
+<!-- MFEs -->
+<rect class="g" x="400" y="140" width="270" height="560"/><text class="gl" x="420" y="175">MICRO FRONTENDS</text>
+<g fill="#ede9fe" stroke="#8b5cf6">
+<rect class="b" x="425" y="205" width="220" height="95"/><rect class="b" x="425" y="320" width="220" height="95"/>
+<rect class="b" x="425" y="435" width="220" height="95"/><rect class="b" x="425" y="550" width="220" height="95"/></g>
+<text class="t" x="535" y="245">mfe_wait</text><text class="s" x="535" y="273">wait times · map</text>
+<text class="t" x="535" y="360">mfe_pass</text><text class="s" x="535" y="388">virtual passes · QR</text>
+<text class="t" x="535" y="475">mfe_dining</text><text class="s" x="535" y="503">menus · orders</text>
+<text class="t" x="535" y="590">mfe_ops</text><text class="s" x="535" y="618">staff · kitchen</text>
+
+<!-- BFF -->
+<rect class="g" x="730" y="140" width="320" height="560"/><text class="gl" x="750" y="175">BFF LAYER</text>
+<rect class="b" x="755" y="215" width="270" height="200" fill="#dcfce7" stroke="#22c55e"/>
+<text class="t" x="890" y="265">Guest BFF</text><text class="s" x="890" y="300">REST + OpenAPI 3</text><text class="s" x="890" y="327">Socket.IO live push</text><text class="s" x="890" y="354">JWT · rate limits</text><text class="s" x="890" y="381">Redis response cache</text>
+<rect class="b" x="755" y="470" width="270" height="170" fill="#dcfce7" stroke="#22c55e"/>
+<text class="t" x="890" y="520">Ops BFF</text><text class="s" x="890" y="555">staff · kitchen roles</text><text class="s" x="890" y="582">REST + Socket.IO</text>
+
+<!-- Services -->
+<rect class="g" x="1110" y="140" width="290" height="560"/><text class="gl" x="1130" y="175">DOMAIN SERVICES</text>
+<g fill="#fef3c7" stroke="#f59e0b">
+<rect class="b" x="1135" y="200" width="240" height="80"/><rect class="b" x="1135" y="295" width="240" height="80"/>
+<rect class="b" x="1135" y="390" width="240" height="80"/><rect class="b" x="1135" y="485" width="240" height="80"/>
+<rect class="b" x="1135" y="580" width="240" height="80"/></g>
+<text class="t" x="1255" y="235">ride-svc</text><text class="s" x="1255" y="262">waits · status</text>
+<text class="t" x="1255" y="330">pass-svc</text><text class="s" x="1255" y="357">slots · bookings</text>
+<text class="t" x="1255" y="425">dining-svc</text><text class="s" x="1255" y="452">menus · orders</text>
+<text class="t" x="1255" y="520">notifier-svc</text><text class="s" x="1255" y="547">push · inbox</text>
+<text class="t" x="1255" y="615">simulator</text><text class="s" x="1255" y="642">park footfall</text>
+
+<!-- Data -->
+<rect class="g" x="1460" y="140" width="420" height="560"/><text class="gl" x="1480" y="175">POLYGLOT DATA</text>
+<g stroke="#0ea5e9" stroke-width="2" fill="#e0f2fe">
+<path d="M1490,225 v100 a180,22 0 0 0 360,0 v-100"/><ellipse cx="1670" cy="225" rx="180" ry="22"/>
+<path d="M1490,390 v100 a180,22 0 0 0 360,0 v-100"/><ellipse cx="1670" cy="390" rx="180" ry="22"/>
+<path d="M1490,555 v100 a180,22 0 0 0 360,0 v-100"/><ellipse cx="1670" cy="555" rx="180" ry="22"/></g>
+<text class="t" x="1670" y="285">PostgreSQL</text><text class="s" x="1670" y="315">rides · passes · orders</text>
+<text class="t" x="1670" y="450">MongoDB</text><text class="s" x="1670" y="480">menus · time series · notifications</text>
+<text class="t" x="1670" y="615">Redis</text><text class="s" x="1670" y="645">cache · live waits · seat counters</text>
+
+<!-- Arrows top row -->
+<path class="l" d="M315,285 H420"/><path class="l" d="M315,540 H420"/>
+<text class="e" x="345" y="275">bundled</text><text class="e" x="345" y="530">runtime</text>
+<path class="l" d="M645,425 H750"/><text class="e" x="670" y="412">HTTPS</text><text class="e" x="680" y="448">JWT</text>
+<path class="l" d="M1025,315 H1130"/><path class="l" d="M1025,555 H1130"/><text class="e" x="1050" y="303">REST</text>
+<path class="l" d="M1375,330 H1485"/><path class="l" d="M1375,450 H1485"/><path class="l" d="M1375,600 H1485"/>
+
+<!-- Streaming -->
+<rect class="g" x="730" y="740" width="1150" height="150" style="fill:#fff1f2;stroke:#fda4af"/><text class="gl" x="750" y="775">STREAMING + CDC</text>
+<rect class="b" x="1530" y="785" width="300" height="80" fill="#ffe4e6" stroke="#f43f5e"/>
+<text class="t" x="1680" y="820">Debezium CDC</text><text class="s" x="1680" y="847">Postgres WAL → events</text>
+<rect class="b" x="1090" y="785" width="330" height="80" fill="#ffe4e6" stroke="#f43f5e"/>
+<text class="t" x="1255" y="820">Redpanda / Kafka</text><text class="s" x="1255" y="847">12 topics · DLQ</text>
+<path class="l" d="M1850,325 C1872,325 1872,825 1830,825" style="stroke:#f43f5e"/><text class="e" x="1800" y="720">WAL</text>
+<path class="l" d="M1530,825 H1420"/>
+<path class="l" d="M1255,785 V680" style="stroke:#f43f5e"/>
+<path class="l" d="M1090,825 H1010 V660" style="stroke:#f43f5e"/><text class="e" x="760" y="860">events → Socket.IO</text>
+
+<!-- Observability -->
+<rect class="g" x="40" y="930" width="1840" height="120" style="fill:#f0fdfa;stroke:#5eead4"/><text class="gl" x="60" y="965">OBSERVABILITY</text>
+<g fill="#ccfbf1" stroke="#14b8a6">
+<rect class="b" x="330" y="955" width="260" height="70"/><rect class="b" x="720" y="955" width="230" height="70"/>
+<rect class="b" x="980" y="955" width="230" height="70"/><rect class="b" x="1240" y="955" width="230" height="70"/>
+<rect class="b" x="1600" y="955" width="250" height="70"/></g>
+<text class="t" x="460" y="998">OTel collector</text><text class="t" x="835" y="998">Prometheus</text>
+<text class="t" x="1095" y="998">Loki</text><text class="t" x="1355" y="998">Tempo</text><text class="t" x="1725" y="998">Grafana + alerts</text>
+<path class="l" d="M590,990 H715"/><path class="l" d="M1470,990 H1595"/>
+<path class="l d" d="M460,740 V950"/><text class="e" x="470" y="850">OTLP from every service</text>
+</svg>

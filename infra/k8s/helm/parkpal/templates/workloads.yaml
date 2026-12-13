@@ -1,0 +1,129 @@
+{{- range $name, $s := .Values.services }}
+{{- $ctx := dict "name" $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "parkpal.labels" $ctx | nindent 4 }}
+spec:
+  {{- if not (or $s.hpa $s.keda) }}
+  replicas: 2
+  {{- end }}
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 25% } }
+  selector:
+    matchLabels: { app.kubernetes.io/name: {{ $name }} }
+  template:
+    metadata:
+      labels: {{- include "parkpal.labels" $ctx | nindent 8 }}
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app.kubernetes.io/name: {{ $name }} } }
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: {{ $name }}
+          image: {{ $.Values.image.registry }}/{{ $name | replace "-guest" "" | replace "-ops" "" }}:{{ $.Values.image.tag }}
+          {{- with $s.args }}
+          args: {{ toJson . }}
+          {{- end }}
+          ports: [{ containerPort: {{ $s.port }} }]
+          env:
+            - { name: PORT, value: {{ $s.port | quote }} }
+            - { name: PARK_TZ, value: {{ $.Values.parkTimezone | quote }} }
+            - { name: KAFKA_BROKERS, value: {{ $.Values.kafkaBrokers | quote }} }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: 'http://otel-collector.observability:4318' }
+          envFrom: [{ secretRef: { name: {{ $.Values.secretName }} } }]
+          readinessProbe: { httpGet: { path: /readyz, port: {{ $s.port }} }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: {{ $s.port }} }, periodSeconds: 10 }
+          resources: {{- toYaml $s.resources | nindent 12 }}
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "parkpal.labels" $ctx | nindent 4 }}
+spec:
+  selector: { app.kubernetes.io/name: {{ $name }} }
+  ports: [{ port: {{ $s.port }}, targetPort: {{ $s.port }} }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+spec:
+  minAvailable: {{ $s.pdb.minAvailable }}
+  selector: { matchLabels: { app.kubernetes.io/name: {{ $name }} } }
+{{- if $s.keda }}
+---
+# Consumers scale on Kafka lag; cron triggers pre-scale before known peaks.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ $name }}
+spec:
+  scaleTargetRef: { name: {{ $name }} }
+  minReplicaCount: {{ $s.keda.min }}
+  maxReplicaCount: {{ $s.keda.max }}
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: {{ $.Values.kafkaBrokers }}
+        consumerGroup: {{ $s.keda.group }}
+        topic: {{ $s.keda.topic }}
+        lagThreshold: {{ $s.keda.lag | quote }}
+    {{- range $s.cron }}
+    - type: cron
+      metadata: { timezone: {{ $.Values.parkTimezone }}, start: {{ .start | quote }}, end: {{ .end | quote }}, desiredReplicas: {{ .replicas | quote }} }
+    {{- end }}
+{{- else if $s.hpa }}
+{{- if $s.cron }}
+---
+# HTTP tiers: KEDA owns the HPA so CPU, request rate and the cron pre-scale combine.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ $name }}
+spec:
+  scaleTargetRef: { name: {{ $name }} }
+  minReplicaCount: {{ $s.hpa.min }}
+  maxReplicaCount: {{ $s.hpa.max }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp: { stabilizationWindowSeconds: 0, policies: [{ type: Percent, value: 100, periodSeconds: 15 }] }
+        scaleDown: { stabilizationWindowSeconds: 300 }
+  triggers:
+    - type: cpu
+      metricType: Utilization
+      metadata: { value: {{ $s.hpa.cpu | quote }} }
+    {{- with $s.hpa.rpsPerPod }}
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.observability:9090
+        query: sum(rate(http_server_request_duration_seconds_count{service_name="{{ $name }}"}[1m]))
+        threshold: {{ . | quote }}
+    {{- end }}
+    {{- range $s.cron }}
+    - type: cron
+      metadata: { timezone: {{ $.Values.parkTimezone }}, start: {{ .start | quote }}, end: {{ .end | quote }}, desiredReplicas: {{ .replicas | quote }} }
+    {{- end }}
+{{- else }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: {{ $name }} }
+  minReplicas: {{ $s.hpa.min }}
+  maxReplicas: {{ $s.hpa.max }}
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: {{ $s.hpa.cpu }} } }
+{{- end }}
+{{- end }}
+{{- end }}

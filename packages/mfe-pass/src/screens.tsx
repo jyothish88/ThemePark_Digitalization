@@ -148,7 +148,11 @@ export function BookPassScreen({ rideId: initialRide }: { rideId?: string }) {
           {book.error ? <Text color={colors.danger} accessibilityRole={undefined}>{errorMessage(book.error)}</Text> : null}
           <Row wrap>
             <Button title="Confirm pass" onPress={() => book.mutate()} loading={book.isPending} />
-            <Button title="Back" variant="ghost" onPress={() => setSlot(null)} />
+            {book.error instanceof ApiError && book.error.code === 'PASS_LIMIT_REACHED' ? (
+              <Button title="My passes" variant="ghost" onPress={() => navigate('/passes')} />
+            ) : (
+              <Button title="Back" variant="ghost" onPress={() => setSlot(null)} />
+            )}
           </Row>
         </Card>
       )}

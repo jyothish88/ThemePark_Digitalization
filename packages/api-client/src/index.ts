@@ -40,4 +40,7 @@ export function createOpsClient(o: ClientOptions) {
 }
 
 /** A fresh Idempotency-Key for one user action; reuse it when retrying that same action. */
-export const newIdempotencyKey = () => globalThis.crypto.randomUUID();
+export const newIdempotencyKey = (): string =>
+  globalThis.crypto?.randomUUID?.() ??
+  // React Native's Hermes engine has no Web Crypto. The key only has to be unique per action, not secret.
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;

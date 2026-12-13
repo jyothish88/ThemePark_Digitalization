@@ -1,9 +1,9 @@
 import { Id, Topics, type Ride } from '@parkpal/contracts';
-import type { ParkConfig } from '@parkpal/park-data';
+import { addDays, parkTimeToUtc, parkToday, type ParkConfig } from '@parkpal/park-data';
 import { createService, validate, type Logger } from '@parkpal/shared';
 import type { Producer } from 'kafkajs';
 import { z } from 'zod';
-import { readings, type SimState } from './model.js';
+import { parkHour, readings, type SimState } from './model.js';
 
 export interface SimDeps {
   park: ParkConfig;
@@ -22,6 +22,11 @@ export interface SimDeps {
 /** Produce one round of footfall for every open ride. Returns how many readings were sent. */
 export async function tick(d: SimDeps, advanceMs: number): Promise<number> {
   d.state.simMs += advanceMs * d.state.speed;
+  // A sped-up demo clock would run into the closed night and show 0-minute waits; jump to the next 09:00 instead.
+  if (d.state.speed > 1 && parkHour(d.timeZone, new Date(d.state.simMs)) >= 21) {
+    const tomorrow = addDays(parkToday(d.timeZone, new Date(d.state.simMs)), 1);
+    d.state.simMs = parkTimeToUtc(tomorrow, '09:00', d.timeZone).getTime();
+  }
   const open = new Set((await d.rides.list()).filter((r) => r.status === 'OPEN').map((r) => r.id));
   const out = readings(d.park.rides, open, d.state, d.timeZone);
   if (out.length)

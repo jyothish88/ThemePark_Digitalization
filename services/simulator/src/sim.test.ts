@@ -3,7 +3,7 @@ import { createLogger } from '@parkpal/shared';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createSimApp, tick } from './app.js';
-import { readings } from './model.js';
+import { parkHour, readings } from './model.js';
 
 const park = loadParkConfig();
 const TZ = 'Asia/Kolkata';
@@ -71,6 +71,14 @@ describe('simulator app', () => {
     expect(await tick(deps, 5000)).toBe(park.rides.length - 1);
     expect(deps.state.simMs - before).toBe(50_000);
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ topic: 'footfall.raw' }));
+  });
+  it('a sped-up clock skips the closed night to the next 09:00', async () => {
+    const saved = { ...deps.state };
+    Object.assign(deps.state, state('20:59'), { speed: 10 });
+    await tick(deps, 6000); // +60 s → 21:00
+    expect(parkHour(TZ, new Date(deps.state.simMs))).toBe(9);
+    expect(deps.state.simMs).toBeGreaterThan(saved.simMs);
+    Object.assign(deps.state, saved);
   });
   it('rain-storm pauses exactly the rain-sensitive rides', async () => {
     const res = await request(app).post('/scenarios/rain-storm').set(h);

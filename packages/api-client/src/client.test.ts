@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { createGuestClient } from './index.js';
+import { describe, expect, it, vi } from 'vitest';
+import { createGuestClient, newIdempotencyKey } from './index.js';
 
 describe('guest client', () => {
   it('sends the token, client header and typed body to the right URL', async () => {
@@ -25,5 +25,20 @@ describe('guest client', () => {
     expect(seen[0]!.headers.get('authorization')).toBe('Bearer tok');
     expect(seen[0]!.headers.get('x-client')).toBe('web');
     expect(seen[0]!.headers.get('idempotency-key')).toBe('key-12345678');
+  });
+});
+
+describe('newIdempotencyKey', () => {
+  const ok = /^[A-Za-z0-9_-]{8,128}$/; // what the BFF accepts
+  it('uses Web Crypto when present', () => {
+    expect(newIdempotencyKey()).toMatch(ok);
+  });
+  it('still works without Web Crypto (React Native / Hermes)', () => {
+    vi.stubGlobal('crypto', undefined);
+    const a = newIdempotencyKey();
+    const b = newIdempotencyKey();
+    vi.unstubAllGlobals();
+    expect(a).toMatch(ok);
+    expect(a).not.toBe(b);
   });
 });

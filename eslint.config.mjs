@@ -14,6 +14,7 @@ export default tseslint.config(
       '**/dist-web/**',
       '**/test-results/**',
       '.semgrep/**', // rule-test fixtures, deliberately vulnerable
+      '.logs/**',
     ],
   },
   js.configs.recommended,

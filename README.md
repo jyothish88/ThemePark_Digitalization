@@ -1,4 +1,4 @@
-# ParkPal
+# ParkPal - Theme Park Companion App
 
 Theme park companion: live ride waits on a custom map, virtual return passes, a family height filter, rain alerts, and skip-the-line food pickup. Web, iOS and Android from one Expo codebase, plus a staff ops console.
 

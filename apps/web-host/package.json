@@ -16,7 +16,7 @@
     "@parkpal/shell-sdk": "workspace:*",
     "@parkpal/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
-    "react": "19.3.0",
+    "react": "19.3.1",
     "react-dom": "19.3.0",
     "react-native-web": "^0.21.4",
     "react-native-svg": "15.16.0",
